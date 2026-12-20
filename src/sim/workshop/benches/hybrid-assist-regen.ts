@@ -717,3 +717,5 @@ export const hybridAssistRegen: Bench = {
     ];
   },
 };
+
+export { state as hybridState, sample as hybridSample };

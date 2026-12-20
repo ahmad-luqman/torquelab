@@ -65,8 +65,9 @@ export function frameScene(
 ) {
   const envelope = options.envelope?.map((pt) => vec(...pt));
   const bins = new Map<number, { x: number; y: number }>();
-  for (const phase of [0, 0.123, 0.279, 0.53, 0.817]) {
-    update(phase, false);
+  // Include the assembled shell, which can extend beyond a cutaway.
+  for (const phase of [0, 0.123, 0.279, 0.53, 0.817, 0.5]) {
+    update(phase, phase === 0.5);
     const points = cloud({ root, focus, envelope }, direction);
     for (let i = 0; i < points.length; i += 3) {
       const z = Math.ceil(points[i + 2] * 4) / 4;
