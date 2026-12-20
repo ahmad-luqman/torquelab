@@ -137,9 +137,10 @@ export function assembly() {
       pivot.position.set(...a);
       pivot.quaternion.setFromUnitVectors(up, dir.normalize());
       const tip = Math.min(length * 0.54, width * 7);
-      shaft.scale.y = length - tip * 0.96;
+      const thickness = Math.min(1, tip / (width * 4));
+      shaft.scale.set(thickness, length - tip * 0.96, thickness);
       shaft.position.y = shaft.scale.y / 2;
-      head.scale.y = tip;
+      head.scale.set(thickness, tip, thickness);
       head.position.y = length - tip / 2;
     }
     set(from, to);

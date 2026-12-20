@@ -537,3 +537,5 @@ export const flappingWing: Bench = {
     ];
   },
 };
+
+export { motionOf as wingMotion, halfSpan_m, chord_m };
