@@ -526,3 +526,5 @@ export const peristalticPump: Bench = {
     ];
   },
 };
+
+export { setupOf as tubeSetup, gap as rollerGap, liftAt as rollerLift };
