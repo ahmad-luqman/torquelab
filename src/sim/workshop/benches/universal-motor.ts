@@ -553,3 +553,5 @@ export const universalMotor: Bench = {
     ];
   },
 };
+
+export { state as seriesState, slots };
