@@ -931,3 +931,5 @@ export const capacitorStartMotor: Bench = {
     },
   },
 };
+
+export { state as capacitorState, bars };

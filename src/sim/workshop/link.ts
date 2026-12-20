@@ -36,6 +36,7 @@ export const workshopModels = new Set([
   "stirling-linkages",
   "free-piston",
   "universal-motor",
+  "capacitor-start-motor",
 ]);
 export const has3DModel = (bench: Pick<Bench, "id" | "family">) =>
   bench.family === "Marine" || workshopModels.has(bench.id);
