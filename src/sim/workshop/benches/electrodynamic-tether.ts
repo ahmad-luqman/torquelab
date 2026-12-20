@@ -525,3 +525,5 @@ export const electrodynamicTether: Bench = {
     ];
   },
 };
+
+export { setupOf as tetherSetup };
