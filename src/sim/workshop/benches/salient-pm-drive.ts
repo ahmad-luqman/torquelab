@@ -883,3 +883,5 @@ export const salientPmDrive: Bench = {
     ];
   },
 };
+
+export { state as salientState };

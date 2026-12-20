@@ -156,3 +156,54 @@ export function torqueArc(s: Assembly, r: number, start: number, z: number) {
     head.set(polar(r, start + base, z), polar(r, start + angle, z));
   };
 }
+
+// Slot centres match the winding integrals. Positive ampere-turns go
+// into the page (red) and negative ones out of it (blue).
+export function slotConductors(s: Assembly, count: number) {
+  const pitch = tau / count,
+    width = Math.min(0.471, pitch * 1.246);
+  const radius = Math.min(0.115, width * 0.414);
+  const wires = Array.from({ length: count }, (_, i) => {
+    const theta = (i + 0.5) * pitch;
+    const slot = s.group(s.root, "Slot");
+    slot.rotation.z = theta;
+    s.box(
+      slot,
+      s.iron,
+      0.381,
+      width,
+      1.33,
+      1.352,
+      0,
+      0,
+      Math.min(0.021, width * 0.119),
+    );
+    s.box(
+      slot,
+      s.copper,
+      0.214,
+      width * 0.847,
+      1.461,
+      1.374,
+      0,
+      0,
+      Math.min(0.014, width * 0.094),
+    );
+    s.box(slot, s.steel, 0.092, width * 0.886, 1.357, 1.18, 0, 0, 0.009);
+    const ink = s.light(0xff5d38);
+    const dot = s.movingPart(
+      s.cyl(slot, ink, radius, 0.035, 1.374, 0, 0.761, "z", 16, 0),
+    );
+    return {
+      theta,
+      set(value: number) {
+        ink.color.setHex(value < 0 ? 0x49c7ff : 0xff5d38);
+        const size = Math.sqrt(Math.min(1, Math.abs(value)));
+        dot.visible = size > 0.013;
+        dot.scale.set(size, size, 1);
+      },
+    };
+  });
+  s.mark("Slot currents", s.root, ...polar(1.377, Math.PI * 0.73, 0.771));
+  return wires;
+}
