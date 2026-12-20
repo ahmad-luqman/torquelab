@@ -1009,3 +1009,5 @@ export const standingStart: Bench = {
     ];
   },
 };
+
+export { state as launchState, slips };
