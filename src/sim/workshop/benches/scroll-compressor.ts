@@ -690,3 +690,5 @@ export const scrollCompressor: Bench = {
     ];
   },
 };
+
+export { state as scrollState, gamma as scrollGamma };
