@@ -65,6 +65,7 @@ import { SpaceIntro, SpaceLab, SpaceLearn } from "./spaceLab";
 import { stageForPart } from "./steamData";
 import { SteamIntro, SteamLab } from "./steamLab";
 import { benchDestination } from "./sim/library";
+import { selectBench } from "./benchNavigation";
 import {
   guides,
   isAnalysis,
@@ -1169,7 +1170,7 @@ function App({ initialDialog }: { initialDialog?: MachineTool }) {
             }}
             openBench={(item, view) => {
               rememberExperiment();
-              location.hash = benchDestination(item, view);
+              selectBench(benchDestination(item, view));
             }}
             openGuide={(id) => {
               welcome.done();
@@ -1351,7 +1352,7 @@ function Root() {
     window.addEventListener("hashchange", route);
     return () => window.removeEventListener("hashchange", route);
   }, []);
-  // Workshop does not mount the 3D stage. Switch once and open the selected
+  // Workshop uses a separate stage. Switch once and open the selected
   // tool on its example, without an intermediate history entry.
   const openTool: OpenTool = (name, target) => {
     const analysis = isAnalysis(name);

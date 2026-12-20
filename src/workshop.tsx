@@ -27,6 +27,7 @@ import { useWorkspaceView, WorkspaceHeader } from "./navigation";
 import type { LibraryMode } from "./sim/discovery";
 import Library from "./library";
 import { readBenchLink, type BenchPageData } from "./benchLoader";
+import { selectBench, startPaused } from "./benchNavigation";
 import { ShareActions, SetupsDialog, savedBench, useSetups } from "./setups";
 import { clamp } from "./sim/common";
 import { encodeExperiment, preset } from "./sim/experiment";
@@ -307,12 +308,14 @@ function Chart({ plot, file }: { plot: Plot; file: string }) {
 function BenchPage({
   bench,
   link,
+  paused,
   marine,
   openTool,
 }: {
   openTool: OpenTool;
   bench: Bench;
   link: LabLink;
+  paused: boolean;
   marine?: typeof import("./marineCollection");
 }) {
   const [p, setParams] = useState(link.p);
@@ -358,10 +361,10 @@ function BenchPage({
     if (marine && target.family === "Marine") {
       const next = view === "All" ? model : view === "3D";
       if (target.id !== bench.id)
-        location.hash = marine.vesselLink(target.id, fleet, next);
+        selectBench(marine.vesselLink(target.id, fleet, next));
       else if (next !== model) changeView(next);
     } else if (target.id !== bench.id) {
-      location.hash = benchDestination(target, view);
+      selectBench(benchDestination(target, view));
     } else if (
       has3DModel(bench) &&
       view !== "All" &&
@@ -439,7 +442,7 @@ function BenchPage({
             <Schematic
               bench={bench}
               p={p}
-              paused={location.hash.includes("?")}
+              paused={paused}
               visible={simulator}
               model={model}
               setModel={changeView}
@@ -612,7 +615,9 @@ function openGuide(id: GuideId) {
 }
 
 export default function Workshop({ openTool }: { openTool: OpenTool }) {
-  const [state, setState] = useState<BenchPageData & { visit: number }>();
+  const [state, setState] = useState<
+    BenchPageData & { visit: number; paused: boolean }
+  >();
   useEffect(() => {
     // Sliders replace the URL without a hashchange. External navigation
     // always starts a fresh bench, even for two links to the same machine.
@@ -621,11 +626,12 @@ export default function Workshop({ openTool }: { openTool: OpenTool }) {
     const restore = () => {
       const hash = location.hash;
       const ticket = ++visit;
+      const paused = startPaused(hash);
       if (!isLabLink(hash)) return;
       setState(undefined);
       void readBenchLink(hash).then((page) => {
         if (ticket === visit && location.hash === hash)
-          setState({ ...page, visit: ticket });
+          setState({ ...page, visit: ticket, paused });
       });
     };
     window.addEventListener("hashchange", restore);
@@ -649,6 +655,7 @@ export default function Workshop({ openTool }: { openTool: OpenTool }) {
         openTool={openTool}
         key={visit}
         bench={bench}
+        paused={state.paused}
         link={link}
         marine={marine}
       />
@@ -663,7 +670,7 @@ export default function Workshop({ openTool }: { openTool: OpenTool }) {
       openGuide={openGuide}
       openTool={openTool}
       openBench={(item, view) => {
-        location.hash = benchDestination(item, view);
+        selectBench(benchDestination(item, view));
       }}
     />
   );
