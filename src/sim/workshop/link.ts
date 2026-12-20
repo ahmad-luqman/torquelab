@@ -29,6 +29,7 @@ export const workshopModels = new Set([
   "hydraulic-ram",
   "crossflow-turbine",
   "francis-turbine",
+  "kaplan-turbine",
 ]);
 export const has3DModel = (bench: Pick<Bench, "id" | "family">) =>
   bench.family === "Marine" || workshopModels.has(bench.id);

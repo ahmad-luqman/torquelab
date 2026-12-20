@@ -112,3 +112,29 @@ export function volute(s: Assembly, r: number, y: number) {
   }
   s.mark("Spiral casing", s.root, -1.558, y, r + 0.487);
 }
+
+// Span along X, local chord along Z. Camber changes the inlet slope
+// while leaving the trailing edge tangent to the requested pitch.
+export function foil(
+  root: number,
+  tip: number,
+  chord: number,
+  camber: number,
+  rounded = false,
+) {
+  const skin = surface(32, 18);
+  skin.set((u, v) => {
+    const a = tau * u,
+      t = (1 - Math.cos(a)) * 0.5;
+    const c = rounded
+      ? chord *
+        (0.66 + 0.36 * Math.sin(v * Math.PI * 0.8)) *
+        Math.sqrt(1 - 0.937 * v ** 9)
+      : chord;
+    const y =
+      0.058 * c * Math.sin(a) * (1.22 - 0.84 * t) +
+      0.5 * c * Math.tan(camber) * (1 - t) ** 2;
+    return [root + (tip - root) * v, y, c * (t - 0.5)];
+  });
+  return skin.geometry;
+}

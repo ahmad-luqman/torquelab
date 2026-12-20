@@ -617,3 +617,5 @@ export const kaplanTurbine: Bench = {
     ];
   },
 };
+
+export { state as kaplanState };
