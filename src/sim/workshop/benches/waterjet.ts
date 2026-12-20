@@ -575,3 +575,5 @@ export const waterjet: Bench = {
     ];
   },
 };
+
+export { setupOf as jetSetup };
