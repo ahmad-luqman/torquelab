@@ -892,3 +892,9 @@ export const spoolResponse: Bench = {
     return results;
   },
 };
+
+export {
+  state as spoolHistory,
+  frame as spoolSample,
+  between as interpolateLoop,
+};

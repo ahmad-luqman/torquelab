@@ -151,7 +151,7 @@ export function assembly() {
     g: Parent,
     m: Mat,
     points: Point[],
-    rate: number,
+    rate: number | ((phase: number) => number),
     count = 9,
     r = 0.025,
     offset = 0,
@@ -180,7 +180,8 @@ export function assembly() {
     }
     dots.visible = rate !== 0;
     steps.push((phase) => {
-      if (dots.visible) set(phase * rate);
+      if (dots.visible)
+        set(typeof rate === "number" ? phase * rate : rate(phase));
     });
     return dots;
   }
