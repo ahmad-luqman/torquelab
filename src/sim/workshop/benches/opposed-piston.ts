@@ -246,6 +246,33 @@ const setupOf = (p: Params): OpposedSetup => ({
   rpm: p.speed,
 });
 
+export function gasColumn(
+  s: OpposedSetup,
+  t: ReturnType<typeof timing>,
+  angle: number,
+) {
+  // Gas between the crowns, by degrees after minimum volume.
+  const after = (a: number) => mod(a - minimumAngle(s), 360);
+  const at = after(angle),
+    opens = after(t.opens),
+    trapped = after(t.trapped),
+    sweepFrom = after(t.intakeOpens),
+    sweepTo = after(t.exhaustCloses);
+  let fresh = at >= trapped ? 1 : 0;
+  if (at >= opens && at < trapped)
+    fresh =
+      sweepTo > sweepFrom
+        ? clamp((at - sweepFrom) / (sweepTo - sweepFrom))
+        : clamp((at - opens) / (trapped - opens));
+  const dense =
+    at < opens
+      ? 0.8 - (0.45 * at) / opens
+      : at >= trapped
+        ? 0.35 + (0.45 * (at - trapped)) / (360 - trapped)
+        : 0.35;
+  return { at, sweepFrom, fresh, dense };
+}
+
 function state(p: Params) {
   const s = setupOf(p),
     t = timing(s),
@@ -508,26 +535,8 @@ export const opposedPiston: Bench = {
       ),
       intakeOpen = clamp((rightCrown - intakeFrom) / (intakeTo - intakeFrom));
 
-    // Gas between the crowns, by degrees after minimum volume.
-    const after = (a: number) => mod(a - minimumAngle(s), 360);
-    const at = after(angle),
-      opens = after(t.opens),
-      trapped = after(t.trapped),
-      sweepFrom = after(t.intakeOpens),
-      sweepTo = after(t.exhaustCloses);
     const length = rightCrown - leftCrown;
-    let fresh = at >= trapped ? 1 : 0;
-    if (at >= opens && at < trapped)
-      fresh =
-        sweepTo > sweepFrom
-          ? clamp((at - sweepFrom) / (sweepTo - sweepFrom))
-          : clamp((at - opens) / (trapped - opens));
-    const dense =
-      at < opens
-        ? 0.8 - (0.45 * at) / opens
-        : at >= trapped
-          ? 0.35 + (0.45 * (at - trapped)) / (360 - trapped)
-          : 0.35;
+    const { at, sweepFrom, fresh, dense } = gasColumn(s, t, angle);
     const wall = (yy: number, from: number, to: number) =>
       line(
         [
@@ -740,3 +749,5 @@ export const opposedPiston: Bench = {
     ];
   },
 };
+
+export { state as opposedState };

@@ -113,3 +113,36 @@ export function charge(s: Assembly, g: Parent, r: number) {
     gas.opacity = opacity;
   };
 }
+
+// The pin is on the local +X axis. The rear cheek sits behind the rod.
+export function crankWeb(
+  s: Assembly,
+  g: Parent,
+  x: number,
+  y: number,
+  r: number,
+  z = 0,
+) {
+  const web = s.joint(g, x, y, z);
+  s.cyl(g, s.navy, r * 1.58, 0.22, x, y, z - 0.49, "z");
+  s.ring(g, s.steel, r * 1.54, r * 1.37, 0.24, x, y, z - 0.31, "z");
+  s.bolts(s.group(g, "Bearing", x, y, z), r * 1.46, 12, -0.186, r * 0.066);
+  s.cyl(web, s.steel, r * 0.38, 1, 0, 0, -0.63, "z");
+  s.cyl(web, s.iron, r * 0.6, 0.16, 0, 0, -0.2, "z");
+  s.ring(
+    web,
+    s.brass,
+    1.31 * r,
+    0.48 * r,
+    0.173,
+    0,
+    0,
+    -0.18,
+    "z",
+    1.9,
+    -Math.PI / 2 - 0.95,
+  );
+  s.box(web, s.orange, 1.64 * r, 0.58 * r, 0.13, 0.4 * r, 0, -0.147, 0.06);
+  s.cyl(web, s.steel, r * 0.24, 0.27, r, 0, -0.045, "z");
+  return web;
+}
