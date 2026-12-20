@@ -184,6 +184,34 @@ function state(p: Params) {
 
 const degrees = (v: number) => v.toFixed(0) + "°";
 
+export function scavengingAt(
+  p: Params,
+  s: ReturnType<typeof state>,
+  run: ReturnType<typeof mixed>,
+  angle: number,
+) {
+  const exhaustCloses = 360 - s.exhaustOpens;
+  // Fresh fraction in the cylinder at this crank angle.
+  const model = (i: number) =>
+    p.model === 1 ? Math.min(1, run.delivered[i]) : run.fresh[i];
+  const last = run.angle.length - 1;
+  let fresh = angle >= run.closes ? model(last) : 0;
+  if (angle > run.opens && angle < run.closes) {
+    const at = ((angle - run.opens) / (run.closes - run.opens)) * last;
+    const i = Math.min(last - 1, Math.floor(at));
+    fresh = model(i) + (at - i) * (model(i + 1) - model(i));
+  }
+  const burning = angle < s.exhaustOpens;
+  const squeezed =
+    angle > exhaustCloses
+      ? (angle - exhaustCloses) / (360 - exhaustCloses)
+      : burning
+        ? 1 - angle / Math.max(1, s.exhaustOpens)
+        : 0;
+  const density = 0.4 + 0.4 * squeezed;
+  return { fresh, density };
+}
+
 export const twoStroke: Bench = {
   id: "two-stroke",
   name: "Two-stroke scavenging",
@@ -386,24 +414,7 @@ export const twoStroke: Bench = {
     const caseRadius = unit / 2 + 4;
     const sill = crank[1] + Math.sqrt(Math.max(0, caseRadius ** 2 - half ** 2));
 
-    // Fresh fraction in the cylinder at this crank angle.
-    const model = (i: number) =>
-      p.model === 1 ? Math.min(1, run.delivered[i]) : run.fresh[i];
-    const last = run.angle.length - 1;
-    let fresh = angle >= run.closes ? model(last) : 0;
-    if (angle > run.opens && angle < run.closes) {
-      const at = ((angle - run.opens) / (run.closes - run.opens)) * last;
-      const i = Math.min(last - 1, Math.floor(at));
-      fresh = model(i) + (at - i) * (model(i + 1) - model(i));
-    }
-    const burning = angle < s.exhaustOpens;
-    const squeezed =
-      angle > exhaustCloses
-        ? (angle - exhaustCloses) / (360 - exhaustCloses)
-        : burning
-          ? 1 - angle / Math.max(1, s.exhaustOpens)
-          : 0;
-    const density = 0.4 + 0.4 * squeezed;
+    const { fresh, density } = scavengingAt(p, s, run, angle);
     const gasHeight = roof - crown;
     const gas: Shape[] =
       p.model === 1
@@ -646,3 +657,5 @@ export const twoStroke: Bench = {
     ];
   },
 };
+
+export { state as twoStrokeState, mixed as mixingTrace };
