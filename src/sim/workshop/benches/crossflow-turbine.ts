@@ -124,6 +124,66 @@ const setupOf = (p: Params): CrossflowSetup => ({
 const ratios = Array.from({ length: 51 }, (_, i) => i / 50);
 const bladeCount = 20;
 
+export function crossflowLayout(
+  p: Params,
+  r: ReturnType<typeof crossflowPoint>,
+  hub: Vec,
+  outer: number,
+) {
+  const inner = outer * p.inner;
+  const radial = (a: number): Vec => [Math.cos(a), Math.sin(a)];
+  const tangent = (a: number): Vec => [Math.sin(a), -Math.cos(a)];
+  // Blades are radial at the inner rim and lean back at the outer tip by
+  // the smooth-entry angle.
+  const middle = (outer + inner) / 2;
+  const lean = Math.min(
+    0.6,
+    Math.max(
+      0.1,
+      (outer - middle) /
+        (outer * Math.tan(Math.max(8, Math.min(r.blade_deg, 80)) * rad)),
+    ),
+  );
+  // Stream centreline. The chord across the centre follows the absolute
+  // velocity at the inner rim: inwards at the relative speed, sideways at
+  // the rim speed.
+  const entry = 100 * rad,
+    passage = 0.18 + 0.35 * p.ratio;
+  const p1 = polar(outer, entry, hub);
+  const a2 = entry - passage;
+  const p2 = polar(inner, a2, hub);
+  const scaleIn = Math.hypot(r.relativeInner, r.innerRim) || 1;
+  const along: Vec = [
+    (-radial(a2)[0] * r.relativeInner + tangent(a2)[0] * r.innerRim) / scaleIn,
+    (-radial(a2)[1] * r.relativeInner + tangent(a2)[1] * r.innerRim) / scaleIn,
+  ];
+  const chord = (2 * inner * r.relativeInner) / scaleIn;
+  const p3: Vec = [p2[0] + along[0] * chord, p2[1] + along[1] * chord];
+  const a3 = Math.atan2(p3[1] - hub[1], p3[0] - hub[0]);
+  const a4 = a3 - passage;
+  const p4 = polar(outer, a4, hub);
+  const speedOut = r.leaving || 1;
+  const p5: Vec = [
+    p4[0] +
+      (9 * (radial(a4)[0] * r.radialOut + tangent(a4)[0] * r.whirlOut)) /
+        speedOut,
+    p4[1] +
+      (9 * (radial(a4)[1] * r.radialOut + tangent(a4)[1] * r.whirlOut)) /
+        speedOut,
+  ];
+  const stream: Vec[] = [
+    [-98, 37],
+    [-62, 36],
+    p1,
+    p2,
+    p3,
+    p4,
+    p5,
+    [Math.max(-78, Math.min(p5[0] + 3, 16)), -51],
+  ];
+  return { middle, lean, stream, p1, p5 };
+}
+
 export const crossflowTurbine: Bench = {
   id: "crossflow-turbine",
   name: "Cross-flow water turbine",
@@ -344,19 +404,7 @@ export const crossflowTurbine: Bench = {
     // The runner turns clockwise. Whole blade pitches per loop.
     const steps = Math.round(p.ratio * 2 * bladeCount);
     const spin = (-2 * Math.PI * phase * steps) / bladeCount;
-    const radial = (a: number): Vec => [Math.cos(a), Math.sin(a)];
-    const tangent = (a: number): Vec => [Math.sin(a), -Math.cos(a)];
-    // Blades are radial at the inner rim and lean back at the outer tip by
-    // the smooth-entry angle.
-    const middle = (outer + inner) / 2;
-    const lean = Math.min(
-      0.6,
-      Math.max(
-        0.1,
-        (outer - middle) /
-          (outer * Math.tan(Math.max(8, Math.min(r.blade_deg, 80)) * rad)),
-      ),
-    );
+    const { middle, lean, stream, p1, p5 } = crossflowLayout(p, r, hub, outer);
     const blade = (a: number) => {
       const from = polar(inner, a, hub),
         via = polar(middle, a, hub),
@@ -374,45 +422,6 @@ export const crossflowTurbine: Bench = {
       );
     };
 
-    // Stream centreline. The chord across the centre follows the absolute
-    // velocity at the inner rim: inwards at the relative speed, sideways at
-    // the rim speed.
-    const entry = 100 * rad,
-      passage = 0.18 + 0.35 * p.ratio;
-    const p1 = polar(outer, entry, hub);
-    const a2 = entry - passage;
-    const p2 = polar(inner, a2, hub);
-    const scaleIn = Math.hypot(r.relativeInner, r.innerRim) || 1;
-    const along: Vec = [
-      (-radial(a2)[0] * r.relativeInner + tangent(a2)[0] * r.innerRim) /
-        scaleIn,
-      (-radial(a2)[1] * r.relativeInner + tangent(a2)[1] * r.innerRim) /
-        scaleIn,
-    ];
-    const chord = (2 * inner * r.relativeInner) / scaleIn;
-    const p3: Vec = [p2[0] + along[0] * chord, p2[1] + along[1] * chord];
-    const a3 = Math.atan2(p3[1] - hub[1], p3[0] - hub[0]);
-    const a4 = a3 - passage;
-    const p4 = polar(outer, a4, hub);
-    const speedOut = r.leaving || 1;
-    const p5: Vec = [
-      p4[0] +
-        (9 * (radial(a4)[0] * r.radialOut + tangent(a4)[0] * r.whirlOut)) /
-          speedOut,
-      p4[1] +
-        (9 * (radial(a4)[1] * r.radialOut + tangent(a4)[1] * r.whirlOut)) /
-          speedOut,
-    ];
-    const stream: Vec[] = [
-      [-98, 37],
-      [-62, 36],
-      p1,
-      p2,
-      p3,
-      p4,
-      p5,
-      [Math.max(-78, Math.min(p5[0] + 3, 16)), -51],
-    ];
     const share = (y: number, name: string, value: number, tone: Tone) => [
       text(
         [62, y - 1.4],
@@ -561,3 +570,5 @@ export const crossflowTurbine: Bench = {
     ];
   },
 };
+
+export { setupOf as crossflowSetup, bladeCount };
