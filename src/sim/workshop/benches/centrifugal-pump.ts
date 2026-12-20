@@ -508,3 +508,5 @@ export const centrifugalPump: Bench = {
     return results;
   },
 };
+
+export { state as pumpState };
