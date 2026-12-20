@@ -255,6 +255,26 @@ export default function BenchModel({
           </button>
         </div>
       )}
+      {scene?.trace && !labelled && (
+        <div className="modelTrace">
+          {scene.trace.label}
+          <svg viewBox="-4 0 168 52" aria-hidden="true">
+            <polyline
+              points={scene.trace.points}
+              fill="none"
+              stroke="#70c9ff"
+              strokeWidth="1.8"
+            />
+            <path d={`M${160 * phase} 0v52`} stroke="#bbcfdd" />
+            <circle
+              cx={160 * phase}
+              cy={scene.trace.height(phase)}
+              r="3.6"
+              fill="#ffca5b"
+            />
+          </svg>
+        </div>
+      )}
       <div ref={caption} className="modelCaption" />
       <div className="vesselHint">Drag to orbit · Pinch or scroll to zoom</div>
     </div>

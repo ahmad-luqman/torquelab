@@ -449,6 +449,23 @@
   color: #9bd8ff;
   border-color: #4281a8;
 }
+.modelTrace {
+  position: absolute;
+  left: 10px;
+  bottom: 29px;
+  width: clamp(74px, 21cqw, 184px);
+  padding: 5px;
+  border-radius: 5px;
+  background: #0e1923c9;
+  color: #cfe8fa;
+  font: 11px var(--mono);
+  pointer-events: none;
+}
+.modelTrace svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .modelCaption {
   position: absolute;
   left: 12px;

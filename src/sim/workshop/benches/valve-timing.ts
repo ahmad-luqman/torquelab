@@ -609,3 +609,5 @@ export const valveTiming: Bench = {
     ];
   },
 };
+
+export { state as valveState, pressureAfter, engine as valveEngine };

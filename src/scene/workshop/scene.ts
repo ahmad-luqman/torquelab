@@ -5,6 +5,23 @@ import { vec } from "../parts";
 
 export type Point = [number, number, number];
 
+// Samples lie along the playback timeline, including both sides of any
+// instantaneous pressure changes. Query the solver for the live marker.
+export function cycleTrace(
+  label: string,
+  samples: [number, number][],
+  at: (phase: number) => number,
+) {
+  const values = samples.map(([, v]) => v);
+  const low = Math.min(...values),
+    span = Math.max(...values) - low;
+  const y = (value: number) => (span ? 48 - (44 * (value - low)) / span : 26);
+  const points = samples
+    .map(([t, v]) => (t * 160).toFixed(2) + "," + y(v).toFixed(2))
+    .join(" ");
+  return { label, points, height: (phase: number) => y(at(phase)) };
+}
+
 // Geometry belongs to the viewer. A scene can opt into cheaper parameter
 // changes (e.g. vessels) when the controls never change its construction.
 export type BenchScene = {
@@ -15,6 +32,7 @@ export type BenchScene = {
   detail: T.Vector3;
   closeDirection: T.Vector3;
   zoom: number;
+  trace?: ReturnType<typeof cycleTrace>;
   distance: (aspect: number) => number;
   toggle?: [string, string];
   configure?: (p: Params) => void;
@@ -23,6 +41,7 @@ export type BenchScene = {
 export type Build = (p: Params, id: string) => BenchScene;
 
 export type Viewpoint = {
+  trace?: ReturnType<typeof cycleTrace>;
   eye?: Point;
   focus?: Point;
   detail?: Point;

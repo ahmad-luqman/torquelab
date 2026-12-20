@@ -213,8 +213,9 @@ export function assembly() {
     function update(phase: number, alternate: boolean) {
       cover.visible = alternate;
       guides.visible = !alternate;
+      const caption = motion(phase, alternate);
       steps.forEach((step) => step(phase));
-      return motion(phase, alternate);
+      return caption;
     }
     return {
       root,
@@ -222,6 +223,7 @@ export function assembly() {
       direction,
       focus,
       toggle,
+      trace: options.trace,
       update,
       detail: options.detail ? vec(...options.detail) : focus.clone(),
       closeDirection: options.closeEye
