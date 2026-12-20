@@ -78,6 +78,7 @@ export default function build(p: Params) {
       focus: [0, -0.194, 0],
       detail: [0, top - 0.56, 0.039],
     },
-    () => p.length + " km · Wire thickened · " + point.track_N.toFixed(2) + " N",
+    () =>
+      p.length + " km · Wire thickened · " + point.track_N.toFixed(2) + " N",
   );
 }

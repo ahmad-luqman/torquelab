@@ -170,6 +170,37 @@ await withChrome(async (browser, base) => {
         }),
         id + " overlays the mobile model",
       );
+      if (detailed) {
+        await page.setViewportSize({ width: 320, height: 667 });
+        await button("Part labels").click();
+        const collisions = await labels.evaluateAll((buttons) => {
+          const bounds = buttons[0].parentElement!.getBoundingClientRect();
+          const visible = buttons
+            .filter((b) => getComputedStyle(b).visibility !== "hidden")
+            .map((b) => b.getBoundingClientRect());
+          return (
+            visible.length < 2 ||
+            visible.some(
+              (a, i) =>
+                a.left < bounds.left ||
+                a.right > bounds.right ||
+                a.top < bounds.top ||
+                a.bottom > bounds.bottom ||
+                visible
+                  .slice(i + 1)
+                  .some(
+                    (b) =>
+                      a.right > b.left &&
+                      a.left < b.right &&
+                      a.bottom > b.top &&
+                      a.top < b.bottom,
+                  ),
+            )
+          );
+        });
+        assert.equal(collisions, false, id + " narrow phone labels");
+        await button("Part labels").click();
+      }
       await page.setViewportSize({ width: 1366, height: 870 });
       await button("Diagram").click();
       await page.locator(".schematic > svg").waitFor();
