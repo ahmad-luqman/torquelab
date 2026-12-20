@@ -736,3 +736,5 @@ export const engineMounts: Bench = {
     ];
   },
 };
+
+export { state as mountStudy, roll as torqueStudy };
