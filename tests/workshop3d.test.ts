@@ -51,6 +51,10 @@ for (const id of workshopModels)
         for (const t of [0, 0.101, 0.23, 0.5, 0.891, 0.999]) {
           const text = rig.update(t, t === 0.5);
           assert.doesNotMatch(text ?? "", /NaN|Infinity|undefined/);
+          if (rig.trace) {
+            assert.doesNotMatch(rig.trace.points, /NaN|Infinity/);
+            assert.ok(Number.isFinite(rig.trace.height(t)));
+          }
           rig.root.updateMatrixWorld(true);
           let count = 0;
           rig.root.traverseVisible((o) => {
@@ -62,6 +66,19 @@ for (const id of workshopModels)
             );
             if (o instanceof T.InstancedMesh)
               assert.ok(o.instanceMatrix.array.every(Number.isFinite));
+            for (const material of Array.isArray(o.material)
+              ? o.material
+              : [o.material]) {
+              assert.ok(
+                Number.isFinite(material.opacity),
+                "non-finite opacity at " + t,
+              );
+              if (material.color)
+                assert.ok(
+                  material.color.toArray().every(Number.isFinite),
+                  "non-finite colour at " + t,
+                );
+            }
             if (
               t === 0 ||
               o.geometry.attributes.position.usage === T.DynamicDrawUsage

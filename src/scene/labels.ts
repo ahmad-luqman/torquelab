@@ -12,17 +12,19 @@ export function placeLabels(
   const rect = layer.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
   const viewport = layer.parentElement!;
+  const floatingTools =
+    viewport.classList.contains("modelStage") && rect.width > 640;
   const bounds = (key: string) =>
     viewport.querySelector(key)?.getBoundingClientRect();
   const part = viewport.parentElement
     ?.querySelector(".part")
     ?.getBoundingClientRect();
   const bottom = Math.min(
-    rect.height - 17,
+    rect.height - (floatingTools ? 38 : 17),
     (bounds(".playback")?.top ?? rect.bottom) - rect.top - 19,
   );
   const top = Math.max(
-    viewport.classList.contains("vesselView") ? 49 : 16,
+    floatingTools ? 49 : 16,
     (bounds(".mapButtons")?.bottom ?? rect.top) - rect.top + 19,
   );
   const items = [...rig.labels.values()]

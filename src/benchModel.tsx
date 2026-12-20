@@ -127,6 +127,11 @@ function mount(
       lighting.dispose();
       env.dispose();
       renderer.dispose();
+      // Browsers limit concurrent WebGL contexts. A long picker session
+      // should release each detached canvas without waiting for GC.
+      queueMicrotask(() => {
+        if (!canvas.isConnected) renderer.forceContextLoss();
+      });
     },
   };
 }
@@ -198,26 +203,28 @@ export default function BenchModel({
     </p>
   ) : (
     <div className="vesselView">
-      {!build && <div role="status">Loading model…</div>}
-      {build && (
-        <canvas
-          ref={canvas}
-          aria-label={bench.name + " 3D model"}
-          role="img"
-          onDoubleClick={() => viewer.current?.frame(false)}
-        />
-      )}
-      <div ref={layer} className={"labels" + (labelled ? " visible" : "")}>
-        {scene &&
-          [...scene.labels].map(([name, part]) => (
-            <button
-              key={name}
-              title={"Inspect " + name}
-              onClick={() => viewer.current?.frame(true, part)}
-            >
-              {name}
-            </button>
-          ))}
+      <div className="modelStage">
+        {!build && <div role="status">Loading model…</div>}
+        {build && (
+          <canvas
+            ref={canvas}
+            aria-label={bench.name + " 3D model"}
+            role="img"
+            onDoubleClick={() => viewer.current?.frame(false)}
+          />
+        )}
+        <div ref={layer} className={"labels" + (labelled ? " visible" : "")}>
+          {scene &&
+            [...scene.labels].map(([name, part]) => (
+              <button
+                key={name}
+                title={"Inspect " + name}
+                onClick={() => viewer.current?.frame(true, part)}
+              >
+                {name}
+              </button>
+            ))}
+        </div>
       </div>
       {scene && (
         <div className="vesselTools">
@@ -257,7 +264,7 @@ export default function BenchModel({
       )}
       {scene?.trace && !labelled && (
         <div className="modelTrace">
-          {scene.trace.label}
+          <span>{scene.trace.label}</span>
           <svg viewBox="-4 0 168 52" aria-hidden="true">
             <polyline
               points={scene.trace.points}

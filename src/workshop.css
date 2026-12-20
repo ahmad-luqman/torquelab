@@ -421,8 +421,6 @@
   position: relative;
   container-type: inline-size;
   width: 100%;
-  aspect-ratio: 5/3;
-  max-height: 58dvh;
   display: grid;
   place-items: center;
   color: #afc0d0;
@@ -432,6 +430,15 @@
     #172932 54%,
     #101720 85%
   );
+}
+.modelStage,
+.vesselView[role="status"] {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 5/3;
+  max-height: 58dvh;
 }
 .vesselView canvas {
   position: absolute;
@@ -479,6 +486,21 @@
   right: 12px;
 }
 @container (max-width: 640px) {
+  .modelStage {
+    margin-block: 44px 22px;
+  }
+  .modelTrace {
+    top: 5px;
+    bottom: auto;
+    width: clamp(62px, 20cqw, 100px);
+    padding: 2px;
+    font-size: 9px;
+    line-height: 10px;
+  }
+  .modelCaption {
+    font-size: clamp(9px, 3cqw, 11px);
+    max-width: calc(100% - 24px);
+  }
   .modelCaption:not(:empty) + .vesselHint {
     display: none;
   }

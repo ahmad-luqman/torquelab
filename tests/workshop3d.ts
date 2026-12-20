@@ -150,6 +150,26 @@ await withChrome(async (browser, base) => {
         await model.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
         id + " overflow",
       );
+      assert.ok(
+        await model.evaluate((el) => {
+          const viewport = el.querySelector("canvas")!.getBoundingClientRect();
+          const toolbar = el
+            .querySelector(".vesselTools")!
+            .getBoundingClientRect();
+          const caption = el
+            .querySelector(".modelCaption")!
+            .getBoundingClientRect();
+          const trace = el
+            .querySelector(".modelTrace")
+            ?.getBoundingClientRect();
+          return (
+            toolbar.bottom <= viewport.top &&
+            caption.top >= viewport.bottom &&
+            (!trace || trace.right <= toolbar.left)
+          );
+        }),
+        id + " overlays the mobile model",
+      );
       await page.setViewportSize({ width: 1366, height: 870 });
       await button("Diagram").click();
       await page.locator(".schematic > svg").waitFor();
