@@ -153,7 +153,7 @@ export default function BenchModel({
     let current = true;
     const load =
       bench.family === "Marine"
-        ? () => import("./scene/workshop/marine")
+        ? () => import("./scene/workshop/vesselScene")
         : builders["./scene/workshop/models/" + bench.id + ".ts"];
     if (!load) {
       report("This model is unavailable.");

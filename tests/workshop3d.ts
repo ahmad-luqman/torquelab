@@ -117,11 +117,9 @@ await withChrome(async (browser, base) => {
             path: shots + "/" + id + "-alternate.jpg",
             quality: 93,
           });
-        assert.notEqual(
-          (await capture()).digest,
-          changed.digest,
-          id + " alternate",
-        );
+        const alternate = await capture();
+        assert.ok(alternate.margin > 0, id + " clipped in its alternate view");
+        assert.notEqual(alternate.digest, changed.digest, id + " alternate");
       }
       await button("Inspect machinery").click();
       const close = await capture();
@@ -167,4 +165,30 @@ await withChrome(async (browser, base) => {
     console.log(id, start.visible, "pixels, margin", start.margin, "px");
   }
   console.log("Verified " + ids.length + " Workshop models");
+  // Simulate a browser without WebGL2. Diagram controls and settings
+  // must remain accessible even when the initial URL requests 3D.
+  const fallback = await browser.newPage({ serviceWorkers: "block" });
+  fallback.setDefaultTimeout(actionTimeout);
+  fallback.on("pageerror", (e) => errors.push(e.message));
+  await fallback.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = new Proxy(
+      HTMLCanvasElement.prototype.getContext,
+      {
+        apply(fn, canvas, args) {
+          return args[0] === "webgl2" ? null : Reflect.apply(fn, canvas, args);
+        },
+      },
+    );
+  });
+  await fallback.goto(base + "#lab/swashplate-pump?v=1&angle=-12&view=3d");
+  await fallback
+    .getByText("WebGL 2 is unavailable.", { exact: false })
+    .waitFor();
+  await fallback.getByRole("button", { name: "Diagram", exact: true }).click();
+  await fallback.locator(".schematic > svg").waitFor();
+  const link = decodeLab(new URL(fallback.url()).hash);
+  assert.equal(link.p.angle, -12);
+  assert.equal(link.view, undefined);
+  assert.deepEqual(errors, []);
+  await fallback.close();
 });

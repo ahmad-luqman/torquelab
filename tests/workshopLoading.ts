@@ -12,14 +12,19 @@ const slice = (name: string) =>
       : "/slices/(" + name + ")\\.ts(?:\\?.*)?$",
   );
 const groups = slice(Object.keys(benchGroups).join("|"));
+const viewer = dist
+  ? /\/assets\/benchModel-[^/]+\.js$/
+  : /\/src\/benchModel\.tsx(?:\?.*)?$/;
 
 await withChrome(async (browser, base) => {
   const page = await browser.newPage({ serviceWorkers: "block" });
   page.setDefaultTimeout(actionTimeout);
   const loaded: string[] = [],
     errors: string[] = [];
+  let viewers = 0;
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("request", (request) => {
+    if (viewer.test(request.url())) viewers++;
     const name = groups.exec(request.url())?.[1];
     if (name) loaded.push(name);
   });
@@ -61,6 +66,12 @@ await withChrome(async (browser, base) => {
   await visit("centrifugal-pump");
   await active("centrifugal-pump");
   assert.deepEqual(loaded, ["pumps"]);
+  assert.equal(viewers, 0, "Diagrams do not need the 3D viewer");
+  await page.getByRole("button", { name: "3D model" }).click();
+  await page.locator(".vesselTools").waitFor();
+  assert.equal(viewers, 1);
+  await page.getByRole("button", { name: "Diagram", exact: true }).click();
+  await page.locator(".schematic > svg").waitFor();
   await visit("pump-calibration");
   await active("pump-calibration");
   assert.deepEqual(loaded, ["pumps"], "other pumps reuse the same group");
@@ -68,6 +79,9 @@ await withChrome(async (browser, base) => {
   await active("ship-diesel");
   await page.locator(".vesselTabs").waitFor();
   assert.deepEqual(loaded, ["pumps", "marine"]);
+  await page.getByRole("button", { name: "3D model" }).click();
+  await page.locator(".vesselTools").waitFor();
+  assert.equal(viewers, 1, "Marine and Workshop reuse the same viewer");
   await page.goBack();
   await active("pump-calibration");
   await page.goForward();

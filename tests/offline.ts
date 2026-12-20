@@ -88,6 +88,15 @@ try {
       await page.locator(".benchReadings").innerText(),
       /Delivery\s+6\.45 L\/s/,
     );
+    // The model chunk is separate from the pump solver. Open two scenes
+    // never visited online, including an embedded view in another family.
+    await page.getByRole("button", { name: "3D model" }).click();
+    await page.locator(".vesselTools").waitFor();
+    assert.equal(await page.locator("#speed").inputValue(), "1080");
+    await page.goto(base + "#lab/radial-engine?v=1&view=3d&embed=1");
+    await page.locator('[data-bench="radial-engine"] .vesselTools').waitFor();
+    await page.getByRole("button", { name: "Diagram", exact: true }).click();
+    await page.locator(".schematic > svg").waitFor();
     await context.setOffline(false);
 
     // Once the last tab of the old build closes, the new worker takes over

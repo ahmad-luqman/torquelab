@@ -31,8 +31,25 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+  workshop-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CHROME_CHANNEL: chromium
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: MODEL_EDGES=1 node --import tsx --test tests/workshop3d.test.ts
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: xvfb-run -a npm run test:workshop3d -- --dist --subpath --detailed
   deploy:
-    needs: verify
+    needs: [verify, workshop-models]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
