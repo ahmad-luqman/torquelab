@@ -634,3 +634,5 @@ export const recuperatedMicroturbine: Bench = {
     ];
   },
 };
+
+export { state as microturbineState };
