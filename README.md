@@ -1,10 +1,10 @@
 # TorqueLab
 
-Explore **104 simulations** from one [machine picker](#choose-a-machine). Follow steam through three expansion stages, check the power draw of a centrifugal pump, or compare two ship drives on the same hull. The library brings together 36 original 3D presets and 68 [Workshop benches](#workshop). The browser and command line share the same numerical models.
+Explore **104 simulations** from one [machine picker](#choose-a-machine). Follow steam through three expansion stages, check the power draw of a centrifugal pump, or compare two ship drives on the same hull. **91 have a 3D view**. The library includes 36 original presets and 68 [Workshop benches](#workshop), 55 of which switch between a diagram and 3D. The browser and command line share the same numerical models.
 
 **[Open TorqueLab](https://ahmad-luqman.github.io/torquelab/)** in a browser with WebGL 2. It works offline after the first visit. These are educational reduced-order simulations: parameters are generic and not calibrated against a particular production machine, so treat readings as model predictions, not measurements.
 
-[Navigation review](docs/NAVIGATION.md) · [Steam engines](docs/STEAM.md) · [Spacecraft and chemistry](docs/SPACE.md) · [Heat and materials](docs/MATERIALS.md) · [Physics and assumptions](docs/PHYSICS.md) · [Roadmap](docs/ROADMAP.md) · [Examples and implementation plan](docs/IMPLEMENTATION.md) · [Writing a bench](docs/WORKSHOP.md)
+[52 new 3D models](docs/3D-FEASIBILITY.md) · [Navigation review](docs/NAVIGATION.md) · [Steam engines](docs/STEAM.md) · [Spacecraft and chemistry](docs/SPACE.md) · [Heat and materials](docs/MATERIALS.md) · [Physics and assumptions](docs/PHYSICS.md) · [Roadmap](docs/ROADMAP.md) · [Examples and implementation plan](docs/IMPLEMENTATION.md) · [Writing a bench](docs/WORKSHOP.md)
 
 ![Inline-4 cutaway with cycle traces and adjustable operating point](docs/bench.jpg)
 
@@ -28,12 +28,12 @@ Click the current machine name or press `/` to open **Machines**. Enter opens an
 With an empty search, **Machines** lets you choose a format.
 
 - **All** lists each of the 104 simulations once.
-- **3D** shows the 36 original presets and the three [marine models](docs/MARINE.md).
-- **Diagram** shows all 68 animated Workshop benches, including the same three vessels.
+- **3D** lists 91 simulations, including 36 presets, three [marine models](docs/MARINE.md) and [52 more Workshop models](docs/3D-FEASIBILITY.md).
+- **Diagram** opens the animated cross-section on any of the 68 Workshop benches.
 
 Search for “pump” to find the [Newcomen pump](http://localhost:5173/#newcomen) alongside the [centrifugal pump](http://localhost:5173/#lab/centrifugal-pump). Each opens with its own controls and readings. When switching between these pumps, use Back to return to the previous setup.
 
-![Searching for motor shows 3D electric machines and animated drive diagrams in one list](docs/library.jpg)
+![A search for motor lists machines marked 3D, Diagram or 3D + diagram](docs/library.jpg)
 
 ### Find an experiment
 
@@ -41,7 +41,7 @@ Search for “pump” to find the [Newcomen pump](http://localhost:5173/#newcome
 
 | View | 3D preset | Workshop bench |
 | --- | --- | --- |
-| **Simulator** | Run the model and inspect its parts or live telemetry | Run the diagram or marine cutaway and adjust the controls |
+| **Simulator** | Run the model and inspect its parts or live telemetry | Adjust the controls and switch between available views |
 | **Analysis** | Open the dynamometer, flight envelope, pumping capacity, gas lab or solar lab | Inspect plots and export data |
 | **Learn** | Explore how the machine works | Read the explanation, check the assumptions and follow related models |
 
@@ -153,6 +153,10 @@ In **Explore field**, drag the white probe around the [air gap map](docs/field.j
 
 ## Workshop
 
+[![Nine-piston pump with the swashplate, rotating barrel and flow directions exposed](docs/workshop-3d/swashplate-pump.jpg)](https://ahmad-luqman.github.io/torquelab/#lab/swashplate-pump?v=1&view=3d)
+
+Open the [axial piston pump](https://ahmad-luqman.github.io/torquelab/#lab/swashplate-pump?v=1&view=3d), press **Play** and move the swashplate angle through zero. The pistons stop stroking at neutral, then the ports exchange roles. Select **Part labels** and click a label to inspect a component. Switch to **Diagram** without losing the settings or cycle position. The [3D guide](docs/3D-FEASIBILITY.md) has a short experiment for every new model.
+
 ![Centrifugal pump bench with its cross-section, pump and system curves, readings and physics checks](docs/workshop.jpg)
 
 Filter the [machine picker](#choose-a-machine) by **Diagram** or open **Experiments → Workshop** ([`#lab`](http://localhost:5173/#lab)) to browse by question. Each bench asks one question. It answers with an animated cross-section, up to three plots, a set of readings and a list of physics checks evaluated at the current settings. Search by name or browse the eight families. The [index](docs/IMPLEMENTATION.md#workshop-loading) loads the selected group on demand. The offline cache includes all groups.
@@ -175,9 +179,9 @@ Try these first.
 - On the [hydraulic ram](http://localhost:5173/#lab/hydraulic-ram?v=1), a 2 m fall lifts 6% of the stream 20 m. Follow the other 94% out of the waste valve.
 - On the [extended-expansion linkage](http://localhost:5173/#lab/exlink?v=1), overlay two crank revolutions and compare the 110 cm³ intake stroke with the 163 cm³ expansion stroke.
 
-**Share experiment → Copy link** writes every control into a `#lab/<id>?v=1&…` link. Shared links open paused. **Share experiment → Embed** copies an `<iframe>` for the same settings without the workspace header. Press play or drag **Cycle phase** to move the cross-section. Each plot exports SVG and CSV. Where a bench builds on a preset, a link below the checks opens that machine in 3D.
+**Share experiment → Copy link** saves the controls and view in a `#lab/<id>?v=1&…` link. A 3D link includes `view=3d`. Shared links open paused. **Share experiment → Embed** copies an `<iframe>` for the same settings without the workspace header. Press play or drag **Cycle phase** to advance the model. Each plot exports SVG and CSV. Where a bench builds on a preset, a link below the checks opens that machine in 3D.
 
-A bench is a reduced-order model with a 2D diagram. Constants are assumed unless the bench cites a source, and its **Limits** list what the model leaves out. Most checks compare one route through the physics against another. A few benches also reproduce [fetched public figures](docs/IMPLEMENTATION.md#workshop-plan), among them the propeller stand, the water-vapour heat pump and the Archimedes screw. [Writing a bench](docs/WORKSHOP.md) describes the contract.
+Each diagram and its optional 3D view use the same reduced-order model. Constants are assumed unless the bench cites a source, and its **Limits** list what the model leaves out. Most checks compare one route through the physics against another. A few benches also reproduce [fetched public figures](docs/IMPLEMENTATION.md#workshop-plan), among them the propeller stand, the water-vapour heat pump and the Archimedes screw. [Writing a bench](docs/WORKSHOP.md) describes the contract.
 
 ### Marine collection
 
@@ -288,6 +292,8 @@ npm run test:browser
 
 The browser suite starts its own Vite server. It uses installed Google Chrome by default. To use Playwright Chromium, run `npx playwright install chromium` followed by `CHROME_CHANNEL=chromium npm run test:browser`. Run `npm run check` for types, numerical tests, a production build and browser workflows against the packaged app, including direct links under `/torquelab/`. Use `npm run test:browser -- --dist` to repeat the packaged checks without rebuilding. Run `npm run test:experiments -- --dist --subpath` for the shared experiments alone. Run `npm run test:library -- --dist --subpath` to check the shared picker, keyboard navigation and view selection. Run `npm run test:navigation -- --dist --subpath` for view changes, saved setups, mobile controls and cross-machine flows. Run `npm run test:workshop` to open every Workshop bench, with `--only=id,id` for a subset and `--shots=DIR` for screenshots. Run `npm run test:offline -- --dist --subpath` to reload the packaged app with the network off. Run `npm run test:framing -- --dist` for 640 pixel-boundary checks across all presets, assembly views and four viewport sizes, including steam linkages and shared experiments. Use `npm run gallery -- --dist` to regenerate the guide screenshots. Serve `dist/` over HTTP for a static installation. Every push to `main` that passes these checks publishes the tested `dist/` to [GitHub Pages](https://ahmad-luqman.github.io/torquelab/).
 
+Run `npm run test:workshop3d -- --dist --subpath --detailed` to check the 52 new 3D views in a browser. Add `--only=swashplate-pump,radial-engine` to check selected models or `--shots=DIR` to save images of the default, labelled, alternate and phone views. [Writing a bench](docs/WORKSHOP.md#verify) covers additional numerical checks.
+
 Run `npm run profile -- --dist --headed` to record load time, frame time, draw calls and heap for every preset and bench on a desktop and a throttled phone profile. Results go to `output/profile.json`. Compare runs on the same computer only.
 
 See [the physics notes](docs/PHYSICS.md) for equations, units, reference values and limits. See [the materials guide](docs/MATERIALS.md) for property tables and heat-transfer checks. These are educational reduced-order simulations. Parameters and illustrations are generic and have not been calibrated against a particular production machine.
@@ -295,7 +301,7 @@ See [the physics notes](docs/PHYSICS.md) for equations, units, reference values 
 ## Project map
 
 - `src/sim/` contains the model catalog, equations, bench, traces, recorder and setup validation.
-- `src/scene/` contains generated Three.js parts, mechanisms, lighting and interaction.
+- `src/scene/` contains generated Three.js parts, mechanisms, lighting and interaction. [Workshop scenes](src/scene/workshop/models/) load on demand through [the bench viewer](src/benchModel.tsx).
 - `src/main.tsx`, `widgets.tsx`, `builder.tsx`, `instruments.tsx` and `pages.tsx` implement the interface.
 - `src/science.tsx`, `flowLab.tsx`, `fieldLab.tsx`, `steamLab.tsx`, `pumpLab.tsx`, `spaceLab.tsx` and `materialLab.tsx` implement the inspectors, comparisons and probes.
 - `src/experimentControls.tsx` opens the five experiments. `src/firingLab.tsx`, `balanceLab.tsx`, `roadLab.tsx`, `mapLab.tsx` and `driveLab.tsx` provide the controls and plots. `src/sim/registry.ts` describes the operating axes and supported experiments.

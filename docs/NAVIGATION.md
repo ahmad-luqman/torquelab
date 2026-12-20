@@ -28,7 +28,7 @@ Three kinds of choice now have distinct places.
 
 - **Find something** with Machines, Experiments or the current machine name. Press `/` to search from an ordinary workspace. The shortcut leaves text fields, dialogs and focus mode alone.
 - **Change the view** with Simulator, Analysis or Learn. The labels and order stay fixed. Analysis shows a dynamometer, flight envelope, pumping-capacity study, gas or solar experiment, or bench plots according to the current machine.
-- **Adjust and inspect** with Parameters and Physics. On a phone, Controls jumps to this panel. On a vessel, Diagram and 3D model change the rendering in place. Guided experiments keep their own controls for the current task.
+- **Adjust and inspect** with Parameters and Physics. On a phone, Controls jumps to this panel. On the 55 benches with both views, **Diagram** and **3D model** preserve parameter values and cycle position. Guided experiments keep their own controls for the current task.
 
 The common header is present when there is a selected machine. A standalone [Workshop link](http://localhost:5173/#lab) opens the same library with **Experiments → Workshop** selected. An embedded bench keeps the compact view without the application header.
 
@@ -44,10 +44,10 @@ The starting lists answer different questions. Their totals overlap.
 
 | Starting list | Scope with the search box empty | What the filters mean |
 | --- | --- | --- |
-| Machines | 104 distinct entries across 12 families | **3D** includes 36 presets and 3 marine cutaways. **Diagram** includes 68 benches. The 3 vessels support both views. |
+| Machines | 104 distinct entries across 12 families | **3D** lists 91 entries. **Diagram** lists all 68 benches. The 55 benches with both views appear once each in **All**. |
 | Experiments | 84 ways to begin a task | **Guided** contains 5 lessons and the marine collection. **Workshop** contains 68 questions. **Tools** contains 10 specialist actions. |
 
-A Workshop question and the matching equipment use the same bench ID. A marine question opens the diagram. From outside the collection, choosing a vessel through Machines opens its 3D cutaway by default. Inside the collection, **All** retains the selected view. The explicit **3D** and **Diagram** filters override it.
+A Workshop question and the matching equipment use the same bench ID. Opening a Workshop question starts the diagram. Selecting a new machine from **All** starts its 3D view when one is available. Inside the marine collection, **All** retains the chosen vessel view. The explicit **3D** and **Diagram** filters override that choice. Selecting a new bench in Machines starts playback. Opening a shared link or reloading a versioned link restores the saved controls and view, paused. See the [3D guide](3D-FEASIBILITY.md) for direct links.
 
 **What is relevant here?** Compatible activities appear under *On your …*. On an Inline-4 this includes engine balance, road load and an operating map. Common tools appear as compact shortcuts. Related bench questions follow. On a pump, the calibration exercise and other pump questions appear first. A guided example that needs different equipment names its destination before launch. [See the guided choices on the Hall thruster](navigation/guided.jpg).
 
@@ -97,7 +97,7 @@ The baseline was repository revision `1932e80`. Chrome captured 24 original and 
 - The layout sweep checked every simulation at 320, 390 and 820 pixels wide. A pump and an Inline-4 received additional checks across 30 widths from 320 through 1440. The 518 combinations covered view alignment, overflow, control bounds and chart scrubbers. They are viewport checks in Chrome, without a physical-device or cross-browser study.
 - [Discovery tests](../tests/discovery.test.ts) cover compatible launches across all 36 presets, exact matches, related questions, filter totals and example targets. [Library tests](../tests/library.ts) cover the 104 entries, filters, keyboard, custom builds and marine transfer.
 - [Journey tests](../tests/navigation.ts) check edits, Back and Forward, temporary view changes, saved setups, invalid imports, focus, Controls and header alignment. [Experiment tests](../tests/experiments.ts) also check that visiting Learn keeps imported map measurements local.
-- [Workshop checks](../tests/workshop.ts) open all 68 benches. [Loading checks](../tests/workshopLoading.ts) enforce on-demand solver imports, group reuse and stale-response handling. [Marine checks](../tests/marine.ts) verify vessel framing, shared settings and cutaways.
+- [Workshop checks](../tests/workshop.ts) open all 68 benches. [Workshop 3D checks](../tests/workshop3d.ts) exercise the additional 52 models on desktop and mobile. [Loading checks](../tests/workshopLoading.ts) enforce on-demand solver imports, group reuse and stale-response handling. [Marine checks](../tests/marine.ts) verify vessel framing, shared settings and cutaways.
 
 Run `npm run check` and `npm run test:framing -- --dist` for the packaged workflows and camera checks. Use `npm run test:navigation -- --dist --subpath --sweep` to repeat the 518 viewport checks. Run `npm run gallery -- --dist` to rebuild current guide images. The files beginning with `before-` preserve the original screens.
 
@@ -114,5 +114,5 @@ Run `npm run check` and `npm run test:framing -- --dist` for the packaged workfl
 
 1. **Test the labels with learners.** Give someone a fresh session and ask them to find neutral buoyancy, compare two cuts, change a pump's speed and return to the original settings. Record first click, wrong turns and whether they can predict a machine switch. Test the meaning of “Analysis” and the difference between “Guided” and “Workshop” first.
 2. **Split the remaining launch code when adding a lesson.** The selection logic is shared, but the 3D [application](../src/main.tsx) still chooses plots, panels and dialogs in several branches. Move each lesson's rendering and supported actions into a typed adapter. Keep its solver and codec pure. Require a round-trip test and a visible return action for every adapter.
-3. **Make repeat visits easier if people keep searching for the same machines.** Start with an optional local recent list keyed by stable ID. Deduplicate the three dual-view vessels. Provide a clear action and keep the full catalog available without a prior visit.
+3. **Make repeat visits easier if people keep searching for the same machines.** Start with an optional local recent list keyed by stable ID. Use one entry for each bench with two views. Provide a clear action and keep the full catalog available without a prior visit.
 4. **Decide whether a link should open a specific view.** Today the view is local to browser history. If instructors need a link directly to Learn or Analysis, add an optional presentation parameter outside the solver payload. Test old links, embeds, strict CLI validation and the offline subpath before changing the default.
