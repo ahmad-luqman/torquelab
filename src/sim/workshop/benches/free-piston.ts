@@ -485,6 +485,47 @@ const peakSpeed = (run: Cycle) =>
 const lowRatio = 6,
   highPressure_Pa = 250e5;
 
+export function freeFrame(p: Params, phase: number) {
+  const { s, run, rest } = state(p);
+  const moving = run.kind !== "stalled";
+  // The paused frame shows the expansion stroke, just after firing.
+  const time = moving
+    ? (phase * run.period + run.fired + 0.1 * run.period) % run.period
+    : 0;
+  const at = moving ? locate(run, time) : { x: rest, v: 0 };
+  const fast = moving ? peakSpeed(run) : 1;
+
+  const squeeze = compression_Pa(s, at.x),
+    peak = moving ? run.peak_Pa : squeeze,
+    burning = moving && time >= run.fired && time < run.opened,
+    open = at.x >= s.port,
+    pressure = burning ? peak * Math.pow(run.turn / at.x, gamma) : squeeze;
+  const glow =
+    0.25 +
+    0.55 *
+      clamp(
+        Math.log(pressure / scavenge_Pa) /
+          Math.log(Math.max(peak / scavenge_Pa, 1.001)),
+      );
+  const spring = bounce_Pa(s, at.x),
+    stiffest = bounce_Pa(s, moving ? run.reach : rest),
+    softest = bounce_Pa(s, moving ? run.turn : rest);
+  return {
+    s,
+    run,
+    moving,
+    time,
+    at,
+    fast,
+    burning,
+    open,
+    glow,
+    spring,
+    stiffest,
+    softest,
+  };
+}
+
 export const freePiston: Bench = {
   id: "free-piston",
   name: "Free-piston engine generator",
@@ -690,15 +731,20 @@ export const freePiston: Bench = {
     ];
   },
   draw(p, phase) {
-    const { s, run, rest } = state(p);
+    const {
+      s,
+      run,
+      time,
+      at,
+      fast,
+      burning,
+      open,
+      glow,
+      spring,
+      stiffest,
+      softest,
+    } = freeFrame(p, phase);
     const moving = run.kind !== "stalled";
-    // The paused frame shows the expansion stroke, just after firing.
-    const time = moving
-      ? (phase * run.period + run.fired + 0.1 * run.period) % run.period
-      : 0;
-    const at = moving ? locate(run, time) : { x: rest, v: 0 };
-    const fast = moving ? peakSpeed(run) : 1;
-
     // Scene units per metre. The crown can travel `reach` at most.
     const reach = 50,
       k = reach / (s.port + s.bounceLength);
@@ -715,21 +761,6 @@ export const freePiston: Bench = {
       face = crown + link,
       end = head + link + reach,
       ports = head + k * s.port;
-    const squeeze = compression_Pa(s, at.x),
-      peak = moving ? run.peak_Pa : squeeze,
-      burning = moving && time >= run.fired && time < run.opened,
-      open = at.x >= s.port,
-      pressure = burning ? peak * Math.pow(run.turn / at.x, gamma) : squeeze;
-    const glow =
-      0.25 +
-      0.55 *
-        clamp(
-          Math.log(pressure / scavenge_Pa) /
-            Math.log(Math.max(peak / scavenge_Pa, 1.001)),
-        );
-    const spring = bounce_Pa(s, at.x),
-      stiffest = bounce_Pa(s, moving ? run.reach : rest),
-      softest = bounce_Pa(s, moving ? run.turn : rest);
     const wall = (yy: number, from: number, to: number) =>
       line(
         [
