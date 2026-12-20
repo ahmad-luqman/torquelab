@@ -40,6 +40,7 @@ export const workshopModels = new Set([
   "wound-field-synchronous",
   "ultrasonic-motor",
   "hydraulic-motor",
+  "vane-air-motor",
 ]);
 export const has3DModel = (bench: Pick<Bench, "id" | "family">) =>
   bench.family === "Marine" || workshopModels.has(bench.id);

@@ -669,3 +669,5 @@ export const vaneAirMotor: Bench = {
     ];
   },
 };
+
+export { state as vaneState, pitch as vanePitch, rotor as rotorRadius };
