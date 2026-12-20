@@ -666,3 +666,5 @@ export const hydraulicRam: Bench = {
     },
   },
 };
+
+export { setupOf as ramSetup, stage as ramStage };
