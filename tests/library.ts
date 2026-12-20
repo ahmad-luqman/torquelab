@@ -197,12 +197,18 @@ await withChrome(async (browser, base) => {
   await open();
   await search.fill("boiler storage");
   await search.press("Enter");
-  await loadBench("boiler-storage");
+  await loadBench("boiler-storage", true);
   await page.waitForFunction(
     () =>
       Number(document.querySelector<HTMLInputElement>(".cycle input")?.value) >
       0,
   );
+  // Reopening the exact same link is a restore, not a fresh picker visit.
+  assert.equal(decodeLab(hash()).view, "3d");
+  await page.reload();
+  await loadBench("boiler-storage", true);
+  await page.getByTitle("Play animation").waitFor();
+  assert.equal(await page.getByLabel("Cycle phase").inputValue(), "0");
   assert.deepEqual(errors, []);
   console.log(
     "Verified all " +

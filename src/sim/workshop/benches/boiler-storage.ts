@@ -386,6 +386,22 @@ function build(p: Params) {
 
 const fixed = (v: number, digits = 2) => v.toFixed(digits);
 
+export { state as boilerState };
+export function drumLevel(level: number, radius: number) {
+  // Height of a chord that leaves the given share of the circle below it.
+  let low = -radius,
+    high = radius;
+  for (let i = 0; i < 30; i++) {
+    const mid = (low + high) / 2,
+      half = Math.acos(clamp(-mid / radius, -1, 1));
+    if ((half - Math.sin(2 * half) / 2) / Math.PI < level) low = mid;
+    else high = mid;
+  }
+  const surface = (low + high) / 2,
+    reach = Math.acos(clamp(-surface / radius, -1, 1));
+  return { surface, reach };
+}
+
 export const boilerStorage: Bench = {
   id: "boiler-storage",
   name: "Boiler as an energy store",
@@ -590,17 +606,7 @@ export const boilerStorage: Bench = {
       samples[Math.min(samples.length - 1, Math.floor(phase * samples.length))];
     const centre: Vec = [-36, 8],
       radius = 28;
-    // Height of a chord that leaves the given share of the circle below it.
-    let low = -radius,
-      high = radius;
-    for (let i = 0; i < 30; i++) {
-      const mid = (low + high) / 2,
-        half = Math.acos(clamp(-mid / radius, -1, 1));
-      if ((half - Math.sin(2 * half) / 2) / Math.PI < now.level) low = mid;
-      else high = mid;
-    }
-    const surface = (low + high) / 2,
-      reach = Math.acos(clamp(-surface / radius, -1, 1));
+    const { surface, reach } = drumLevel(now.level, radius);
     const fire = clamp(now.firing / (2 * run.base), 0, 1);
     const bubbles = Math.round(
       clamp((14 * now.firing) / (2 * run.base), 0, 14),
