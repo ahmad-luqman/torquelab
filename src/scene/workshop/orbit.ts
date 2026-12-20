@@ -48,10 +48,8 @@ export function planet(s: Assembly, g: Parent, r: number, limb = false) {
     line = new T.Color(0x66cbe9);
   grid.set((u, v, i, j): Point => {
     const lon = limb ? (u - 0.5) * 0.959 : tau * u,
-      lat = limb ? 1.426 - (v - 0.5) * 0.636 : Math.PI * (v - 0.5);
-    const x = limb
-      ? Math.cos(lat) * Math.sin(lon)
-      : Math.sin(lon) * Math.cos(lat);
+      lat = Math.PI * (v - 0.5);
+    const x = Math.sin(lon) * Math.cos(lat);
     const y = Math.sin(lat),
       z = Math.cos(lon) * Math.cos(lat);
     const pt: Point = limb
@@ -79,5 +77,4 @@ export function planet(s: Assembly, g: Parent, r: number, limb = false) {
       toneMapped: false,
     }),
   );
-  return grid;
 }

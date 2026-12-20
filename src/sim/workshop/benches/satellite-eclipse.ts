@@ -720,3 +720,5 @@ export const satelliteEclipse: Bench = {
     ];
   },
 };
+
+export { state as eclipseState };
