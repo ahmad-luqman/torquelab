@@ -584,3 +584,5 @@ export const francisTurbine: Bench = {
     ];
   },
 };
+
+export { setupOf as francisSetup, bladeCount, vaneCount };
