@@ -684,3 +684,5 @@ export const linearMotor: Bench = {
     ];
   },
 };
+
+export { state as linearState, phaseAmps, beltPhase, beltSign };
