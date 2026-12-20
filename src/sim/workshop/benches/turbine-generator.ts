@@ -813,3 +813,5 @@ export const turbineGenerator: Bench = {
     return results;
   },
 };
+
+export { state as generatorState };
