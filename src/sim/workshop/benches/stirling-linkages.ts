@@ -832,3 +832,5 @@ export const stirlingLinkages: Bench = {
     ];
   },
 };
+
+export { state as linkageState, rhombicTop, clearanceShare, steps };
