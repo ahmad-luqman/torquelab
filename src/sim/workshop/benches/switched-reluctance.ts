@@ -611,3 +611,5 @@ export const switchedReluctance: Bench = {
     ];
   },
 };
+
+export { state as reluctanceState };
