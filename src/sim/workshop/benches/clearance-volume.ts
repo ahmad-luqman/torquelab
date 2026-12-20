@@ -111,6 +111,29 @@ const setupOf = (p: Params): CylinderSetup => ({
 
 const fixed = (v: number, digits = 2) => v.toFixed(digits);
 
+export { setupOf as cylinderSetup };
+export function cylinderSample(
+  s: CylinderSetup,
+  d: ReturnType<typeof diagram>,
+  phase: number,
+) {
+  // Out on the first half of the cycle, back on the second.
+  const out = phase < 0.5;
+  const travel = (1 - Math.cos(2 * Math.PI * phase)) / 2;
+  const volume = d.clear + travel * s.swept_m3;
+  const pressure = out ? d.forward(volume) : d.back(volume);
+  const event = out
+    ? volume <= d.cut
+      ? "admission"
+      : "expansion"
+    : volume >= d.shut
+      ? "exhaust"
+      : volume > d.lift
+        ? "compression"
+        : "back to the chest";
+  return { travel, volume, pressure, event };
+}
+
 export const clearanceVolume: Bench = {
   id: "clearance-volume",
   name: "Cylinder clearance volume",
@@ -315,20 +338,7 @@ export const clearanceVolume: Bench = {
   draw(p, phase) {
     const s = setupOf(p),
       d = diagram(s);
-    // Out on the first half of the cycle, back on the second.
-    const out = phase < 0.5;
-    const travel = (1 - Math.cos(2 * Math.PI * phase)) / 2;
-    const volume = d.clear + travel * s.swept_m3;
-    const pressure = out ? d.forward(volume) : d.back(volume);
-    const event = out
-      ? volume <= d.cut
-        ? "admission"
-        : "expansion"
-      : volume >= d.shut
-        ? "exhaust"
-        : volume > d.lift
-          ? "compression"
-          : "back to the chest";
+    const { travel, volume, pressure, event } = cylinderSample(s, d, phase);
     const head = -94,
       stroke = 58,
       gap = stroke * s.clearance,
