@@ -435,3 +435,5 @@ export const flettnerRotor: Bench = {
     ];
   },
 };
+
+export { setupOf as sailSetup };
