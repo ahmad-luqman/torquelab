@@ -542,3 +542,5 @@ export const cycloidalPropeller: Bench = {
     ];
   },
 };
+
+export { setupOf as cycloidalSetup };
