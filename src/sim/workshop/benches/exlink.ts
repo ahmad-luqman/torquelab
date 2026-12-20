@@ -818,3 +818,5 @@ export const exlink: Bench = {
     ];
   },
 };
+
+export { state as expansionState };
