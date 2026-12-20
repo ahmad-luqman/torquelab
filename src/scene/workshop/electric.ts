@@ -125,10 +125,21 @@ export function statorBelts(s: Assembly, phases = 3, pairs = 1, slots = 3) {
   return sets;
 }
 
-export function vector(s: Assembly, mat: Mat, z: number, length = 1) {
+export function vector(
+  s: Assembly,
+  mat: Mat,
+  z: number,
+  length = 1,
+  label?: string,
+) {
   const arrow = s.arrow(s.guides, mat, [0, 0, z], [0, 0, z], 0.031);
-  return (angle: number, fraction = 1) =>
-    arrow.set([0, 0, z], polar(length * fraction, angle, z));
+  const tip = label ? s.joint(s.guides) : undefined;
+  if (label && tip) s.mark(label, tip);
+  return (angle: number, fraction = 1) => {
+    const point = polar(length * fraction, angle, z);
+    arrow.set([0, 0, z], point);
+    tip?.position.set(...point);
+  };
 }
 
 export function torqueArc(s: Assembly, r: number, start: number, z: number) {

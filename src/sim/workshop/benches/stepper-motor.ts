@@ -351,6 +351,36 @@ function stepShape(s: ReturnType<typeof compute>) {
 const fixed = (v: number, digits = 2) => v.toFixed(digits);
 const mech = (m: Stepper, x: number) => x / m.teeth / rad; // degrees
 
+export function stepFrame(s: ReturnType<typeof state>, phase: number) {
+  const { m, mode } = s;
+  const table = tables[mode];
+  // One electrical cycle per loop: four full steps or eight half steps.
+  const index = Math.min(table.length - 1, Math.floor(phase * table.length));
+  const within = phase * table.length - index;
+  const e = excitation(mode, index);
+  // The rotor's position replays the single-step response for each
+  // step, scaled to that step's size and eased to rest so the loop closes.
+  const shape = stepShape(s);
+  const sample =
+    s.step.samples[
+      Math.min(
+        s.step.samples.length - 1,
+        Math.floor(within * s.step.samples.length),
+      )
+    ];
+  const lagNow = staticLag(m.load_Nm, e.strength * m.hold_Nm);
+  const rest = e.angle - lagNow;
+  let size = rest - restAngle(m, mode, index - 1);
+  size -= 2 * Math.PI * Math.floor(size / (2 * Math.PI));
+  const settle = Math.min(1, 4 * (1 - within));
+  const x = s.pulledOut
+    ? excitation(mode, 0).angle - Math.PI / 2
+    : s.stuck
+      ? restAngle(m, mode, 0)
+      : rest + (settle * size * (sample.x - shape.to)) / shape.size;
+  return { e, x, lagNow, index };
+}
+
 export const stepperMotor: Bench = {
   id: "stepper-motor",
   name: "Hybrid stepper motor",
@@ -579,32 +609,8 @@ export const stepperMotor: Bench = {
   },
   draw(p, phase) {
     const s = state(p),
-      { m, mode } = s;
-    const table = tables[mode];
-    // One electrical cycle per loop: four full steps or eight half steps.
-    const index = Math.min(table.length - 1, Math.floor(phase * table.length));
-    const within = phase * table.length - index;
-    const e = excitation(mode, index);
-    // The rotor's position replays the single-step response for each
-    // step, scaled to that step's size and eased to rest so the loop closes.
-    const shape = stepShape(s);
-    const sample =
-      s.step.samples[
-        Math.min(
-          s.step.samples.length - 1,
-          Math.floor(within * s.step.samples.length),
-        )
-      ];
-    const lagNow = staticLag(m.load_Nm, e.strength * m.hold_Nm);
-    const rest = e.angle - lagNow;
-    let size = rest - restAngle(m, mode, index - 1);
-    size -= 2 * Math.PI * Math.floor(size / (2 * Math.PI));
-    const settle = Math.min(1, 4 * (1 - within));
-    const x = s.pulledOut
-      ? excitation(mode, 0).angle - Math.PI / 2
-      : s.stuck
-        ? restAngle(m, mode, 0)
-        : rest + (settle * size * (sample.x - shape.to)) / shape.size;
+      { m } = s;
+    const { e, x, lagNow } = stepFrame(s, phase);
     const pitch = 12; // drawing units per rotor tooth pitch
     const shift = (x / (2 * Math.PI)) * pitch;
     const shapes: Shape[] = [rect(-98, 40, 196, 7, { fill: "dark" })];
@@ -776,3 +782,5 @@ export const stepperMotor: Bench = {
     ];
   },
 };
+
+export { state as stepperState, runSteps };
