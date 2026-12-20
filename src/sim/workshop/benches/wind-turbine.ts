@@ -588,3 +588,5 @@ export const windTurbine: Bench = {
     },
   },
 };
+
+export { state as windState };
