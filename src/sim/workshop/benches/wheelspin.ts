@@ -359,3 +359,5 @@ export const wheelspin: Bench = {
     ];
   },
 };
+
+export { state as tractionState, at as tractionAt };
