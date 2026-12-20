@@ -523,3 +523,5 @@ export const axialFluxMotor: Bench = {
     ];
   },
 };
+
+export { state as discState, poles as discPoles };
