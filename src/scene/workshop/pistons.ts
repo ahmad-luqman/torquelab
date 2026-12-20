@@ -146,3 +146,29 @@ export function crankWeb(
   s.cyl(web, s.steel, r * 0.24, 0.27, r, 0, -0.045, "z");
   return web;
 }
+
+// A rigid triangular link, with one journal at the origin. The measured
+// coordinates fix its shape once, then only the pose changes per frame.
+export function rocker(s: Assembly, g: Parent, a: Point, b: Point, c: Point) {
+  const part = s.joint(g);
+  const dx = b[0] - a[0],
+    dy = b[1] - a[1],
+    zero = Math.atan2(dy, dx);
+  const pins: [number, number][] = [
+    [0, 0],
+    [dx, dy],
+    [c[0] - a[0], c[1] - a[1]],
+  ];
+  s.plate(part, s.orange, pins, 0.11, -0.015, 0.04);
+  for (const [x, y] of pins) {
+    if (x || y) s.rod(part, s.orange, 0.111, [0, 0, 0], [x, y, 0]);
+    s.cyl(part, s.orange, 0.177, 0.18, x, y, 0, "z");
+    s.cyl(part, s.brass, 0.116, 0.205, x, y, 0, "z");
+    s.cyl(part, s.iron, 0.077, 0.26, x, y, 0, "z");
+  }
+  function set(p: Point, q: Point) {
+    part.position.set(...p);
+    part.rotation.z = Math.atan2(q[1] - p[1], q[0] - p[0]) - zero;
+  }
+  return { part, set };
+}

@@ -729,3 +729,5 @@ export const variableCompression: Bench = {
     ];
   },
 };
+
+export { state as compressionState, bore_m };
