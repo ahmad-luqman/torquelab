@@ -32,7 +32,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import benches from "virtual:workshop-catalog";
-import { Brand, LibraryButtons } from "./navigation";
+import { Brand, GitHubLink, LibraryButtons } from "./navigation";
 import { defaults, getMachine, type Machine, type Params } from "./sim/catalog";
 import type { GuideId, OpenTool } from "./sim/activities";
 import {
@@ -324,6 +324,7 @@ export default function Library({
         <div className="catalogHeading">
           <Brand />
           {tabs}
+          <GitHubLink />
         </div>
         {error && (
           <p className="benchWarning" role="alert">

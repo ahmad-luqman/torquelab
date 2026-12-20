@@ -89,6 +89,30 @@
 .workspaceHeader .actions {
   justify-self: end;
 }
+.repoLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 35px;
+  padding-inline: 8px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 550;
+  color: #dce0e9;
+}
+.repoLink:hover {
+  background: #30333b;
+  color: white;
+}
+.repoLink:focus-visible {
+  outline: 2px solid var(--hot);
+  outline-offset: 1px;
+}
+.catalogHeading .repoLink {
+  margin-left: auto;
+}
 .returnActivity {
   color: #ff895e;
   background: #211d1c;
@@ -125,6 +149,11 @@
   }
 }
 @media (max-width: 1140px) {
+  .repoLink {
+    width: 35px;
+    padding: 0;
+  }
+  .repoLink span,
   .workspaceHeader .share span,
   .workspaceHeader .shortcuts,
   .workspaceHeader .saved span {
@@ -207,6 +236,17 @@
     height: 15px;
   }
 }
+@media (max-width: 430px) {
+  /* Leave the top row to the library and machine controls. */
+  .workspaceHeader nav {
+    margin-right: 40px;
+  }
+  .workspaceHeader .repoLink {
+    position: absolute;
+    right: 8px;
+    bottom: 3px;
+  }
+}
 @media (max-width: 405px) {
   .workspaceHeader {
     padding-inline: 8px;
@@ -225,6 +265,7 @@
   }
 }
 @media (max-width: 374px) {
+  .catalogHeading .libraryButtons svg,
   .workspaceHeader .libraryButtons svg {
     display: none;
   }

@@ -6,6 +6,7 @@ import {
   ChartSpline,
   FlaskConical,
   FolderOpen,
+  Github,
   LayoutGrid,
   Link2,
   SlidersHorizontal,
@@ -100,6 +101,22 @@ export function Brand() {
   );
 }
 
+export function GitHubLink() {
+  return (
+    <a
+      className="repoLink"
+      href="https://github.com/ahmad-luqman/torquelab"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="TorqueLab on GitHub (opens in a new tab)"
+      title="View TorqueLab on GitHub"
+    >
+      <Github aria-hidden="true" />
+      <span>GitHub</span>
+    </a>
+  );
+}
+
 export function WorkspaceHeader({
   page,
   change,
@@ -191,6 +208,7 @@ export function WorkspaceHeader({
             <FolderOpen />
             <span>My setups</span>
           </button>
+          <GitHubLink />
         </div>
       </header>
       {activity && !running && (

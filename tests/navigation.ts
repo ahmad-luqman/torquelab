@@ -26,6 +26,16 @@ await withChrome(async (browser, base) => {
   const dialog = page.getByRole("dialog");
   const search = dialog.getByRole("searchbox");
   const header = page.locator("header");
+  const checkRepositoryLink = async () => {
+    const link = page.getByRole("link", { name: /TorqueLab on GitHub/ });
+    await link.waitFor();
+    assert.equal(
+      await link.getAttribute("href"),
+      "https://github.com/ahmad-luqman/torquelab",
+    );
+    assert.equal(await link.getAttribute("target"), "_blank");
+    assert.match((await link.getAttribute("rel")) ?? "", /\bnoopener\b/);
+  };
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   const nav = (name: string) =>
@@ -273,6 +283,7 @@ await withChrome(async (browser, base) => {
   for (const link of [pumpUrl, "#i4?v=1&d=1"]) {
     await page.goto(base + link);
     await (link === pumpUrl ? pump : page.locator(".machine")).waitFor();
+    await checkRepositoryLink();
     for (const [width, height] of [
       [320, 640],
       [390, 844],
@@ -312,6 +323,11 @@ await withChrome(async (browser, base) => {
       await close();
     }
   }
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(base + "#lab");
+  await page.locator(".catalogHeading").waitFor();
+  await checkRepositoryLink();
+  await measureLayout(page, "standalone library at 320");
   for (const id of ["real-helium", "supercritical-co2"]) {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(base + "#lab/" + id + "?v=1");

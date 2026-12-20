@@ -18,7 +18,7 @@ export async function measureLayout(page: Page, label: string) {
     const regions = document.querySelectorAll(
       "html,body,header,header nav,header>div,main,.app,.benchPage,.benchMain,.benchSide," +
         ".panelTitle,.scroll,.schematic,.shipStudy,.tracePlot,.viewport,.machine,.machine span,.page," +
-        "dialog,.library,.libraryTools,.libraryBody,.libraryResults,.libraryViews,.libraryFamilies,[data-result],.vesselTabs",
+        "dialog,.catalogHeading,.library,.libraryTools,.libraryBody,.libraryResults,.libraryViews,.libraryFamilies,[data-result],.vesselTabs",
     );
     for (const el of regions)
       if (el.clientWidth && el.scrollWidth > el.clientWidth + 1)
@@ -33,7 +33,7 @@ export async function measureLayout(page: Page, label: string) {
     const root = document.querySelector("dialog[open]") ?? document;
     const buttons = [
       ...root.querySelectorAll(
-        "header button,.libraryButtons button,.libraryTools button,aside .panelTitle button",
+        "header button,.repoLink,.libraryButtons button,.libraryTools button,aside .panelTitle button",
       ),
     ].filter((el) => el.clientWidth);
     const rects = buttons.map((el) => el.getBoundingClientRect());
@@ -65,9 +65,9 @@ export async function measureLayout(page: Page, label: string) {
 
 export async function sweepLayouts(page: Page, base: string) {
   const widths = [
-    320, 360, 374, 375, 390, 405, 406, 430, 540, 541, 568, 615, 616, 767, 768,
-    780, 781, 790, 791, 820, 900, 960, 961, 1024, 1140, 1141, 1280, 1290, 1291,
-    1440,
+    320, 360, 374, 375, 390, 405, 406, 430, 431, 540, 541, 568, 615, 616, 767,
+    768, 780, 781, 790, 791, 820, 900, 960, 961, 1024, 1140, 1141, 1280, 1290,
+    1291, 1440,
   ];
   const positions = new Map<number, number[]>();
   const entries = [...machines, ...benches];
