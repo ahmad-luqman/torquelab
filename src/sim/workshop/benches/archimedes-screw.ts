@@ -703,3 +703,5 @@ export const archimedesScrew: Bench = {
     ];
   },
 };
+
+export { setupOf as screwSetup, wetSpan, bladeHeight };
