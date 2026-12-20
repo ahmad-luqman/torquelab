@@ -514,3 +514,5 @@ export const peltonWheel: Bench = {
     ];
   },
 };
+
+export { setupOf as peltonSetup, bucketCount };
