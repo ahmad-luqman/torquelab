@@ -799,3 +799,5 @@ export const woundFieldSynchronous: Bench = {
     ];
   },
 };
+
+export { state as woundState };
