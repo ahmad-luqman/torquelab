@@ -192,7 +192,7 @@ test("fleet snapshots validate hidden controls and isolate nonmarine links", () 
   ]) {
     assert.throws(() => decodeLab("#lab/ship-diesel?v=1&" + invalid));
   }
-  assert.throws(() => decodeLab("#lab/centrifugal-pump?v=1&view=3d"));
+  assert.throws(() => decodeLab("#lab/pump-calibration?v=1&view=3d"));
   assert.throws(() => decodeLab("#lab/centrifugal-pump?v=1&fleet.heat=5"));
   assert.equal(decodeLab("#lab/ship-diesel?v=1&pitch=60").fleet, undefined);
 });

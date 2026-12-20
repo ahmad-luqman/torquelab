@@ -5,7 +5,10 @@ import { clamp, rad } from "../sim/common";
 // Sample actual curved surfaces instead of projecting a large world-axis
 // box. The camera keeps its orbit pivot on the machine. An off-centre
 // projection leaves space for controls on narrow screens.
-function cloud(rig: Rig, direction: T.Vector3) {
+export function cloud(
+  rig: Pick<Rig, "root" | "focus" | "envelope">,
+  direction: T.Vector3,
+) {
   rig.root.updateMatrixWorld(true);
   const z = direction.clone().normalize(),
     x = vec()

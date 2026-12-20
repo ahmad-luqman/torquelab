@@ -150,7 +150,7 @@ function Drawn({ shape: s }: { shape: Shape }) {
   );
 }
 
-const MarineModel = lazy(() => import("./marineModel"));
+const BenchModel = lazy(() => import("./benchModel"));
 function Schematic({
   bench,
   p,
@@ -194,7 +194,13 @@ function Schematic({
   return (
     <section className="schematic" hidden={!visible}>
       {has3DModel(bench) && (
-        <div className="vesselModes" role="group" aria-label="Vessel view">
+        <div
+          className="vesselModes"
+          role="group"
+          aria-label={
+            bench.family === "Marine" ? "Vessel view" : "Machine view"
+          }
+        >
           <button aria-pressed={!model} onClick={() => setModel(false)}>
             Diagram
           </button>
@@ -212,7 +218,7 @@ function Schematic({
             </div>
           }
         >
-          <MarineModel bench={bench} p={p} phase={phase} />
+          <BenchModel bench={bench} p={p} phase={phase} />
         </Suspense>
       ) : (
         <svg
@@ -318,7 +324,7 @@ function BenchPage({
   const currentLink = (next = p, view = model, embed = link.embed) =>
     marine
       ? marine.vesselLink(bench.id, { ...link.fleet, ...next }, view, embed)
-      : encodeLab(bench, next, embed);
+      : encodeLab(bench, next, embed, view);
   const [page, setPage] = useWorkspaceView(bench.name);
   const [modal, show] = useState<
     LibraryMode | "Saved setups" | "Save setup" | "Share experiment"
@@ -356,6 +362,12 @@ function BenchPage({
       else if (next !== model) changeView(next);
     } else if (target.id !== bench.id) {
       location.hash = benchDestination(target, view);
+    } else if (
+      has3DModel(bench) &&
+      view !== "All" &&
+      (view === "3D") !== model
+    ) {
+      changeView(view === "3D");
     }
   }
   const source = bench.sourceFor?.(p) ?? bench.source;

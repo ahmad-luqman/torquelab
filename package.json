@@ -20,6 +20,7 @@
     "test:navigation": "tsx tests/navigation.ts",
     "test:library": "tsx tests/library.ts",
     "test:workshop": "tsx tests/workshop.ts",
+    "test:workshop3d": "tsx tests/workshop3d.ts",
     "test:loading": "tsx tests/workshopLoading.ts",
     "test:marine": "tsx tests/marine.ts",
     "test:offline": "tsx tests/offline.ts",

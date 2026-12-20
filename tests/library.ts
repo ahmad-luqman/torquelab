@@ -3,6 +3,7 @@ import { actionTimeout, withChrome } from "../scripts/chrome";
 import { machines } from "../src/sim/catalog";
 import { decodeExperiment } from "../src/sim/experiment";
 import { benches, benchGroups, decodeLab } from "../src/sim/workshop";
+import { has3DModel } from "../src/sim/workshop/link";
 
 await withChrome(async (browser, base) => {
   const page = await browser.newPage({
@@ -60,7 +61,7 @@ await withChrome(async (browser, base) => {
   await option("3D");
   assert.deepEqual(
     await ids(),
-    [...machines, ...benchGroups.marine].map((m) => m.id),
+    [...machines, ...benches.filter(has3DModel)].map((m) => m.id),
   );
   await option("Marine");
   assert.deepEqual(
@@ -162,6 +163,11 @@ await withChrome(async (browser, base) => {
         .getByRole("combobox", { name: "Machine family" })
         .selectOption("Pumps");
       await option("3D");
+      assert.deepEqual(
+        await ids(),
+        benchGroups.pumps.filter(has3DModel).map((b) => b.id),
+      );
+      await search.fill("no-such-machine");
       assert.deepEqual(await ids(), []);
       await option("Reset search");
       assert.deepEqual(await ids(), all);

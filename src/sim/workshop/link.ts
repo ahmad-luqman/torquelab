@@ -7,6 +7,8 @@ export const labPrefix = "#lab";
 export const isLabLink = (hash: string) =>
   hash === labPrefix || hash.startsWith(labPrefix + "/");
 
-// The picker, URL validator and renderer must agree on the available views.
-export const has3DModel = (bench: Pick<Bench, "family">) =>
-  bench.family === "Marine";
+// One on-demand scene module per ID in scene/workshop/models. This small
+// index lets the picker and the headless link codec work without WebGL.
+export const workshopModels = new Set(["propeller-stand"]);
+export const has3DModel = (bench: Pick<Bench, "id" | "family">) =>
+  bench.family === "Marine" || workshopModels.has(bench.id);

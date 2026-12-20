@@ -109,7 +109,7 @@ export function simulationLibrary(benches: readonly BenchEntry[]) {
   return { entries, families, search };
 }
 
-// All opens a vessel in 3D. An explicit Diagram choice always wins.
+// All opens a model when available. An explicit Diagram choice always wins.
 // Existing #lab links retain their original animated diagram defaults.
 export function benchDestination(item: BenchEntry, view: LibraryView) {
   const model = has3DModel(item) && view !== "Diagram";

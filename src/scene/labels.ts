@@ -5,7 +5,7 @@ import { clamp } from "../sim/common";
 // Read layout before writing any positions to avoid forced layout per label.
 // Reserve space for the machine picker, overlay tabs and open part inspector.
 export function placeLabels(
-  rig: Rig,
+  rig: Pick<Rig, "labels">,
   camera: PerspectiveCamera,
   layer: HTMLDivElement,
 ) {
@@ -22,7 +22,7 @@ export function placeLabels(
     (bounds(".playback")?.top ?? rect.bottom) - rect.top - 19,
   );
   const top = Math.max(
-    16,
+    viewport.classList.contains("vesselView") ? 49 : 16,
     (bounds(".mapButtons")?.bottom ?? rect.top) - rect.top + 19,
   );
   const items = [...rig.labels.values()]

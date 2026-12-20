@@ -3,6 +3,9 @@ import test from "node:test";
 import { machines } from "../src/sim/catalog";
 import { benchDestination, simulationLibrary } from "../src/sim/library";
 import { benchGroups, benches, decodeLab } from "../src/sim/workshop";
+import { workshopModels, has3DModel } from "../src/sim/workshop/link";
+import { encodeLab } from "../src/sim/workshop/codec";
+import { benchDefaults } from "../src/sim/workshop/types";
 
 const library = simulationLibrary(benches);
 const ids = (query: string) =>
@@ -29,14 +32,17 @@ test("every machine and bench has one searchable entry in its own family", () =>
   }
 });
 
-test("3D and diagram filters overlap only on dual-view vessels", () => {
+test("3D and diagram filters overlap on precisely the dual-view benches", () => {
+  const dual = benches.filter(
+    (b) => benchGroups.marine.includes(b) || workshopModels.has(b.id),
+  );
   const models = library.search("", "3D").map((e) => e.item);
   const diagrams = library.search("", "Diagram").map((e) => e.item);
-  assert.deepEqual(models, [...machines, ...benchGroups.marine]);
+  assert.deepEqual(models, [...machines, ...dual]);
   assert.deepEqual(diagrams, benches);
   assert.deepEqual(
     models.filter((m) => diagrams.some((d) => d.id === m.id)),
-    benchGroups.marine,
+    dual,
   );
   for (const { item, model } of library.entries) {
     if (!("family" in item)) continue;
@@ -49,6 +55,25 @@ test("3D and diagram filters overlap only on dual-view vessels", () => {
     if (model)
       assert.deepEqual(decodeLab(benchDestination(item, "3D")), initial);
   }
+});
+
+test("saved models, embeds and diagram-only control names survive the link codec", () => {
+  for (const b of benches) {
+    const p = benchDefaults(b);
+    if (!has3DModel(b)) {
+      assert.throws(() => encodeLab(b, p, false, true));
+      assert.throws(() => decodeLab("#lab/" + b.id + "?v=1&view=3d"));
+      continue;
+    }
+    assert.ok(!Object.hasOwn(p, "view"));
+    for (const embed of [true, false]) {
+      const link = decodeLab(encodeLab(b, p, embed, true));
+      assert.deepEqual(link.p, p);
+      assert.equal(link.view, "3d");
+      assert.equal(link.embed, embed);
+    }
+  }
+  assert.equal(decodeLab("#lab/energy-exergy?v=1&view=1").p.view, 1);
 });
 
 test("picker search keeps legacy aliases and accepts common spellings across both catalogs", () => {

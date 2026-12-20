@@ -1,0 +1,68 @@
+import * as T from "three";
+import type { Params } from "../../sim/workshop/types";
+import { cloud } from "../framing";
+import { vec } from "../parts";
+
+export type Point = [number, number, number];
+
+// Geometry belongs to the viewer. A scene can opt into cheaper parameter
+// changes (e.g. vessels) when the controls never change its construction.
+export type BenchScene = {
+  root: T.Group;
+  labels: Map<string, T.Object3D>;
+  direction: T.Vector3;
+  focus: T.Vector3;
+  detail: T.Vector3;
+  closeDirection: T.Vector3;
+  zoom: number;
+  distance: (aspect: number) => number;
+  toggle?: [string, string];
+  configure?: (p: Params) => void;
+  update: (phase: number, alternate: boolean) => string | void;
+};
+export type Build = (p: Params, id: string) => BenchScene;
+
+export type Viewpoint = {
+  eye?: Point;
+  focus?: Point;
+  detail?: Point;
+  closeEye?: Point;
+  zoom?: number;
+  toggle?: [string, string];
+  // Extra moving extrema in local coordinates, e.g. a wing at full stroke.
+  envelope?: Point[];
+  margin?: number;
+};
+
+// At each sampled point the distance must accommodate both its depth
+// towards the viewer and its projection on the camera's right/up axes.
+// Retain a small depth profile so resizing never has to traverse the model.
+export function frameScene(
+  root: T.Group,
+  direction: T.Vector3,
+  focus: T.Vector3,
+  update: BenchScene["update"],
+  options: Viewpoint,
+) {
+  const envelope = options.envelope?.map((pt) => vec(...pt));
+  const bins = new Map<number, { x: number; y: number }>();
+  for (const phase of [0, 0.123, 0.279, 0.53, 0.817]) {
+    update(phase, false);
+    const points = cloud({ root, focus, envelope }, direction);
+    for (let i = 0; i < points.length; i += 3) {
+      const z = Math.ceil(points[i + 2] * 4) / 4;
+      let bin = bins.get(z);
+      if (!bin) bins.set(z, (bin = { x: 0, y: 0 }));
+      bin.x = Math.max(bin.x, Math.abs(points[i]));
+      bin.y = Math.max(bin.y, Math.abs(points[i + 1]));
+    }
+  }
+  update(0, false);
+  return (aspect: number) => {
+    const slope = Math.tan((14 * Math.PI) / 180);
+    let d = 3;
+    for (const [z, { x, y }] of bins)
+      d = Math.max(d, z + Math.max((x * 1.08) / aspect, y * 1.18) / slope);
+    return d * (options.margin ?? 1);
+  };
+}

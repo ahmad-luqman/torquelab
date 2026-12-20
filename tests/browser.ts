@@ -3,6 +3,7 @@ import { actionTimeout, withChrome } from "../scripts/chrome";
 import { strict as assert } from "node:assert";
 import { machines, space, steamEngine } from "../src/sim/catalog";
 import { benches } from "../src/sim/workshop";
+import { has3DModel } from "../src/sim/workshop/link";
 await withChrome(async (browser, base) => {
   const page = await browser.newPage({
     serviceWorkers: "block",
@@ -615,9 +616,7 @@ await withChrome(async (browser, base) => {
       .filter({ hasText: bench.name })
       .waitFor();
     await page
-      .locator(
-        bench.family === "Marine" ? ".vesselView canvas" : ".schematic > svg",
-      )
+      .locator(has3DModel(bench) ? ".vesselView canvas" : ".schematic > svg")
       .waitFor();
     assert.equal(await text(".benchTitle h1"), bench.name);
     assert.equal(await page.locator(".benchChecks .fail").count(), 0, bench.id);

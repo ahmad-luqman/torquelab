@@ -81,11 +81,15 @@ export function resolveLab(
   return link;
 }
 
-export function encodeLab(b: Bench, p: Params, embed = false) {
+export function encodeLab(b: Bench, p: Params, embed = false, model = false) {
   const query = new URLSearchParams({ v: "1" });
   for (const [key, value] of Object.entries(validateBench(b, p)))
     query.set(key, String(value));
   if (embed) query.set("embed", "1");
+  if (model) {
+    if (!has3DModel(b)) throw Error("No 3D model for " + b.id);
+    query.set("view", "3d");
+  }
   return `${labPrefix}/${b.id}?${query}`;
 }
 
@@ -103,9 +107,8 @@ export function encodeVessel(
   const fleet = fleetSettings(vessels, settings);
   const p = vesselSettings(b, fleet);
   const extra = new URLSearchParams();
-  if (model) extra.set("view", "3d");
   if (!embed)
     for (const [key, value] of Object.entries(fleet))
       if (!Object.hasOwn(p, key)) extra.set("fleet." + key, String(value));
-  return encodeLab(b, p, embed) + (extra.size ? "&" + extra : "");
+  return encodeLab(b, p, embed, model) + (extra.size ? "&" + extra : "");
 }
