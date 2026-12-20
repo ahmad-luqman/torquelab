@@ -549,3 +549,5 @@ export const gearPump: Bench = {
     ];
   },
 };
+
+export { setupOf as gearSetup };
