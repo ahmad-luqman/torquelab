@@ -661,3 +661,5 @@ export const marinePropellerLoad: Bench = {
     },
   },
 };
+
+export { state as marineLoad };
