@@ -624,3 +624,5 @@ export const wellsTurbine: Bench = {
     ];
   },
 };
+
+export { setupOf as wellsSetup };
