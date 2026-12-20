@@ -172,7 +172,7 @@ export function swashPoint(s: SwashSetup) {
 const bar = 1e5,
   litresPerMinute = 60000;
 
-const setupOf = (p: Params): SwashSetup => ({
+export const swashSetup = (p: Params): SwashSetup => ({
   pistons: p.pistons,
   bore_m: p.bore / 1000,
   pitchCircle_m: p.circle / 1000,
@@ -226,7 +226,7 @@ export const swashplatePump: Bench = {
     },
   ],
   solve(p) {
-    const r = swashPoint(setupOf(p));
+    const r = swashPoint(swashSetup(p));
     return {
       readings: [
         {
@@ -277,7 +277,7 @@ export const swashplatePump: Bench = {
     };
   },
   plots(p) {
-    const setup = setupOf(p);
+    const setup = swashSetup(p);
     const now = swashPoint(setup);
     const turn = Array.from({ length: 361 }, (_, i) => i);
     const tilts = Array.from({ length: 73 }, (_, i) => -18 + i * 0.5);
@@ -338,7 +338,7 @@ export const swashplatePump: Bench = {
     ];
   },
   draw(p, phase) {
-    const s = setupOf(p);
+    const s = swashSetup(p);
     const r = swashPoint(s);
     const z = p.pistons;
     const tilt = Math.tan(s.angle_rad);
@@ -496,7 +496,7 @@ export const swashplatePump: Bench = {
     return shapes;
   },
   checks(p) {
-    const setup = setupOf(p);
+    const setup = swashSetup(p);
     const point = swashPoint(setup);
     // The survey's check, at fixed tilts with this rotating group.
     const forward = { ...setup, rpm: 1500, angle_rad: 12 * rad },
