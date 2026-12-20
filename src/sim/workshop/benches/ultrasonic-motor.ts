@@ -692,3 +692,5 @@ export const ultrasonicMotor: Bench = {
     ];
   },
 };
+
+export { state as ultrasonicState };
