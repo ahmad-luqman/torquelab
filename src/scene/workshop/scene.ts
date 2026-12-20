@@ -4,6 +4,8 @@ import { cloud } from "../framing";
 import { vec } from "../parts";
 
 export type Point = [number, number, number];
+export const modelFov = 28;
+export const halfViewSlope = Math.tan((modelFov * Math.PI) / 360);
 
 // Samples lie along the playback timeline, including both sides of any
 // instantaneous pressure changes. Query the solver for the live marker.
@@ -79,10 +81,12 @@ export function frameScene(
   }
   update(0, false);
   return (aspect: number) => {
-    const slope = Math.tan((14 * Math.PI) / 180);
     let d = 3;
     for (const [z, { x, y }] of bins)
-      d = Math.max(d, z + Math.max((x * 1.08) / aspect, y * 1.18) / slope);
+      d = Math.max(
+        d,
+        z + Math.max((x * 1.08) / aspect, y * 1.18) / halfViewSlope,
+      );
     return d * (options.margin ?? 1);
   };
 }

@@ -1,6 +1,5 @@
 import {
   wingMotion,
-  flapCycle,
   wingInstant,
   stripForce,
   halfSpan_m,
@@ -12,7 +11,6 @@ export default function build(p: Params) {
   const s = assembly(),
     { root, navy, al, brass, orange, mark } = s;
   const m = wingMotion(p),
-    mean = flapCycle(m),
     span = 3,
     chord = (span * chord_m) / halfSpan_m;
   // View from the tail, with solver X forward along -Z, Y to port
@@ -37,8 +35,44 @@ export default function build(p: Params) {
   s.cyl(root, brass, 0.086, 0.942, 0, 0.061, 0.003, "z");
   mark("Hinge", root, 0, 0.062, 0.44);
   const speed = p.freq > 0 ? Math.max(1, Math.round(p.freq)) : 0;
-  const scale = mean.peakNormal_N > 1e-9 ? 1.187 / mean.peakNormal_N : 0;
-  const wings = ([1, -1] as const).map((side) => {
+  // Sample a full physical stroke, independent of the number of strokes
+  // played per loop. Left and right can have different peak tip positions
+  // and the largest force can occur between the usual camera samples.
+  const sides = [1, -1] as const;
+  const samples = sides.flatMap((side) =>
+    Array.from({ length: 64 }, (_, i) => ({
+      side,
+      now: wingInstant(m, side, i / 64),
+      tip: stripForce(m, side, i / 64, halfSpan_m, 0).theta,
+    })),
+  );
+  const peak = Math.max(...samples.map(({ now }) => Math.hypot(...now.force)));
+  const scale = peak > 1e-9 ? 1.187 / peak : 0;
+  function arrows(side: number, now: ReturnType<typeof wingInstant>) {
+    const x = -side * span * 0.608 * Math.cos(now.phi),
+      y = 0.064 + span * 0.608 * Math.sin(now.phi);
+    const [forward, left, up] = now.force;
+    const at: Point = [x, y, 0.08],
+      load: Point = [x - scale * left, y + scale * up, 0.08 - scale * forward],
+      lateral: Point = [x - scale * left, y, 0.08];
+    return { at, load, lateral };
+  }
+  const envelope: Point[] = [];
+  for (const { side, now, tip } of samples) {
+    const { load, lateral } = arrows(side, now);
+    envelope.push(load, lateral);
+    const cosPhi = Math.cos(now.phi),
+      sinPhi = Math.sin(now.phi);
+    for (const edge of [-chord / 2, chord / 2]) {
+      const rise = edge * Math.sin(tip);
+      envelope.push([
+        -side * (span * cosPhi - rise * sinPhi),
+        0.064 + span * sinPhi + rise * cosPhi,
+        -edge * Math.cos(tip),
+      ]);
+    }
+  }
+  const wings = sides.map((side) => {
     const wing = s.joint(root, 0, 0.064, 0);
     const profile = surface(32, 32, true);
     const mat = new T.MeshStandardMaterial({
@@ -95,12 +129,9 @@ export default function build(p: Params) {
           -f * Math.cos(t) + h * Math.sin(t),
         ];
       });
-      const x = -side * span * 0.608 * Math.cos(now.phi),
-        y = 0.064 + span * 0.608 * Math.sin(now.phi);
-      const at: Point = [x, y, 0.08];
-      const [forward, left, up] = now.force;
-      load.set(at, [x - scale * left, y + scale * up, 0.08 - scale * forward]);
-      lateral.set(at, [x - scale * left, y, 0.08]);
+      const ends = arrows(side, now);
+      load.set(ends.at, ends.load);
+      lateral.set(ends.at, ends.lateral);
       return now;
     };
   });
@@ -110,10 +141,7 @@ export default function build(p: Params) {
       focus: [0, 0, 0.127],
       detail: [-1.68, 0, 0],
       zoom: 0.499,
-      envelope: [
-        [-span, 0, 0.38],
-        [span, 0, 0.38],
-      ],
+      envelope,
     },
     (phase) => {
       const now = wrap(phase * speed),

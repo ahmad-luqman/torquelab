@@ -5,7 +5,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { studio, dispose } from "./scene/parts";
 import { placeLabels } from "./scene/labels";
 import { baseLight, LightingRig } from "./scene/lighting";
-import type { BenchScene, Build } from "./scene/workshop/scene";
+import { modelFov, type BenchScene, type Build } from "./scene/workshop/scene";
 import type { Bench, Params } from "./sim/workshop/types";
 
 const builders = import.meta.glob<{ default: Build }>(
@@ -25,7 +25,7 @@ function mount(
   const scene = new T.Scene();
   const env = studio();
   scene.environment = env;
-  const camera = new T.PerspectiveCamera(28, 1, 0.05, 140);
+  const camera = new T.PerspectiveCamera(modelFov, 1, 0.05, 140);
   const lighting = new LightingRig(scene);
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;

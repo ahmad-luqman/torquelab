@@ -1,6 +1,6 @@
 import { vessel, vesselMotion } from "../vessels";
 import { vec } from "../parts";
-import type { Build } from "./scene";
+import { halfViewSlope, type Build } from "./scene";
 
 // Preserve the vessels' existing full-hull and machinery camera positions.
 const build: Build = (p, id) => {
@@ -16,8 +16,7 @@ const build: Build = (p, id) => {
     closeDirection: vec(-0.13, 0.1, 1).normalize(),
     zoom: 0.535,
     distance: (aspect) =>
-      Math.max(rig.width / aspect, sub ? 5.35 : 4.9) /
-      (2 * Math.tan((14 * Math.PI) / 180)),
+      Math.max(rig.width / aspect, sub ? 5.35 : 4.9) / (2 * halfViewSlope),
     toggle: ["Close hull", "Show cutaway"],
     configure(next) {
       motion = vesselMotion(id, next);

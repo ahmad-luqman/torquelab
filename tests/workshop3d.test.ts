@@ -3,7 +3,8 @@ import { readdirSync } from "node:fs";
 import test from "node:test";
 import * as T from "three";
 import { dispose } from "../src/scene/parts";
-import type { Build } from "../src/scene/workshop/scene";
+import { cloud } from "../src/scene/framing";
+import { modelFov, type Build } from "../src/scene/workshop/scene";
 import { benchById } from "../src/sim/workshop";
 import { workshopModels } from "../src/sim/workshop/link";
 import { benchDefaults } from "../src/sim/workshop/types";
@@ -27,13 +28,19 @@ for (const id of workshopModels)
     ).default;
     const p = benchDefaults(bench);
     const points = [p];
-    // Include the edges of every individual control on demand. This is
-    // heavier than the default smoke run on the time-domain benches.
+    // Cover all choices, control limits and reversals on demand. This
+    // is heavier than the default run on the time-domain benches.
     if (process.env.MODEL_EDGES)
       for (const { items } of bench.controls)
-        for (const c of items)
-          for (const v of new Set([c.min, c.max]))
+        for (const c of items) {
+          const values = c.options
+            ? c.options.map((_, i) => c.min + i * c.step)
+            : [c.min, c.max];
+          if (c.min < 0 && c.max > 0 && Number.isInteger(-c.min / c.step))
+            values.push(0);
+          for (const v of new Set(values))
             if (v !== p[c.key]) points.push({ ...p, [c.key]: v });
+        }
     for (const settings of points) {
       const rig = build(settings, id);
       try {
@@ -41,21 +48,41 @@ for (const id of workshopModels)
         assert.ok(
           [...rig.labels.keys()].every((label) => label.trim().length > 0),
         );
-        for (const aspect of [1.1, 5 / 3, 2.75]) {
+        const views = [1.1, 5 / 3, 2.75].map((aspect) => {
           const d = rig.distance(aspect);
           assert.ok(
             Number.isFinite(d) && d > 0 && d < 100,
             "camera distance " + d,
           );
-        }
-        for (const t of [0, 0.101, 0.23, 0.5, 0.891, 0.999]) {
+          const projection = new T.PerspectiveCamera(modelFov, aspect)
+            .projectionMatrix.elements;
+          return { d, x: projection[0], y: projection[5] };
+        });
+        for (const t of [0, 0.101, 0.23, 0.375, 0.5, 0.891, 0.999]) {
           const text = rig.update(t, t === 0.5);
           assert.doesNotMatch(text ?? "", /NaN|Infinity|undefined/);
           if (rig.trace) {
             assert.doesNotMatch(rig.trace.points, /NaN|Infinity/);
             assert.ok(Number.isFinite(rig.trace.height(t)));
           }
-          rig.root.updateMatrixWorld(true);
+          // Check the projected assembly at phases between the camera
+          // samples. Wide screens can clip a wing tip during a downstroke.
+          const positions = cloud(rig, rig.direction);
+          for (const { d, x, y } of views) {
+            let clearance = Infinity;
+            for (let i = 0; i < positions.length; i += 3) {
+              const depth = d - positions[i + 2];
+              clearance = Math.min(
+                clearance,
+                depth - Math.abs(positions[i] * x),
+                depth - Math.abs(positions[i + 1] * y),
+              );
+            }
+            assert.ok(
+              Number.isFinite(clearance) && clearance > 0,
+              id + " clipped at " + t + " " + JSON.stringify(settings),
+            );
+          }
           let count = 0;
           rig.root.traverseVisible((o) => {
             if (!(o instanceof T.Mesh)) return;
