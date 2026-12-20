@@ -636,3 +636,5 @@ export const airgapShear: Bench = {
     ];
   },
 };
+
+export { state as shearState };
