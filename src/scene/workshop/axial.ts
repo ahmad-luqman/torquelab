@@ -12,6 +12,7 @@ export function axialUnit(
   g: Parent,
   p: SwashSetup,
   motor = false,
+  highSide = Math.sign(p.angle_rad) * (motor ? -1 : 1),
 ) {
   const {
     group,
@@ -79,7 +80,8 @@ export function axialUnit(
   ring(closed, navy, 1.33, 1.29, 3.82, -0.11, 0, 0, "x", Math.PI, -Math.PI / 2);
   const valve = group(g, "Valve plate", 1.99);
   for (const sign of [-1, 1]) {
-    const colour = sign * p.angle_rad * (motor ? -1 : 1) > 0 ? orange : s.blue;
+    const colour =
+      highSide === 0 ? iron : sign * highSide > 0 ? orange : s.blue;
     ring(
       valve,
       colour,
@@ -124,7 +126,7 @@ export function axialUnit(
       const end = x + 2.105;
       fluid.scale.y = 1.6 - end;
       fluid.position.x = (1.6 + end) / 2;
-      const delivery = -Math.sin(phi) * p.angle_rad * p.rpm * (motor ? -1 : 1);
+      const delivery = -Math.sin(phi) * highSide;
       oil.color.setHex(delivery > 0 ? 0xff5524 : 0x31c3ff);
     }
   }

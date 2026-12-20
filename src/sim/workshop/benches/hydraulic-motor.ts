@@ -593,3 +593,5 @@ export const hydraulicMotor: Bench = {
     ];
   },
 };
+
+export { state as driveState };
